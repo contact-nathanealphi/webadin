@@ -105,9 +105,13 @@ export default function Hero({
           >
             <motion.p
               variants={mask}
-              className="overflow-hidden font-data text-[11px] uppercase tracking-[0.3em] text-white/60"
+              className="flex flex-wrap items-center gap-2 overflow-hidden font-data text-[11px] uppercase tracking-[0.3em] text-white/60"
             >
-              Portofolio Teknik Sipil
+              <span
+                aria-hidden
+                className="inline-block h-2 w-2 rounded-full bg-[var(--accent)] animate-[blink_2s_ease-in-out_infinite] motion-reduce:animate-none"
+              />
+              Siap Berkontribusi & Terbuka untuk Kerja Sama
             </motion.p>
             <motion.h1
               variants={mask}
@@ -118,24 +122,23 @@ export default function Hero({
             </motion.h1>
             <motion.p variants={mask} className="mt-4 overflow-hidden text-lg font-semibold text-[var(--accent)] md:text-xl">
               {profile.tagline ??
-                "Sarjana Teknik Sipil - Pengawas Lapangan, Drafter & Perencana Struktur"}
+                "Perencana Struktur, Drafter & Pengawas Lapangan"}
             </motion.p>
-            {profile.bio && (
-              <motion.p variants={rise} className="mt-6 max-w-[60ch] text-sm leading-7 text-white/75">
-                {profile.bio}
-              </motion.p>
-            )}
+            <motion.p variants={rise} className="mt-6 max-w-[60ch] text-sm leading-7 text-white/75">
+              {profile.bio ??
+                "Setiap proyek yang baik dimulai dari perencanaan yang matang dan pengawasan yang konsisten. Saya Sajida, lulusan Teknik Sipil Universitas Mataram (IPK 3,65): teliti di gambar, disiplin di lapangan, rapi di laporan. Terbiasa memegang beberapa proyek paralel dan menjaga mutu tetap terkendali. Terbuka untuk posisi penuh waktu maupun kolaborasi proyek, mari berdiskusi."}
+            </motion.p>
             <motion.div
               variants={rise}
               className="mt-8 flex flex-wrap gap-3"
             >
               <a
                 href="#proyek"
-                className="rounded-[2px] bg-[var(--accent)] px-6 py-3 text-[15px] font-bold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-pressed)]"
+                className="rounded-[2px] border border-[var(--accent)] px-6 py-3 text-[15px] font-bold text-white transition-colors hover:bg-[var(--accent)] hover:text-[var(--on-accent)]"
               >
-                Lihat proyek
+                Lihat Proyek
               </a>
-              {profile.cvFileUrl ? (
+              {profile.cvFileUrl && (
                 <a
                   href={profile.cvFileUrl}
                   target="_blank"
@@ -143,13 +146,6 @@ export default function Hero({
                   className="rounded-[2px] border border-white/50 px-6 py-3 text-[15px] font-bold text-white transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
                 >
                   Unduh CV
-                </a>
-              ) : (
-                <a
-                  href="#kontak"
-                  className="rounded-[2px] border border-white/50 px-6 py-3 text-[15px] font-bold text-white transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-                >
-                  Hubungi saya
                 </a>
               )}
             </motion.div>

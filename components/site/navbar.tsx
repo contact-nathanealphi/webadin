@@ -12,7 +12,7 @@ import {
   useScroll,
   useSpring,
 } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { Menu, MessageCircle, X } from "lucide-react";
 import { EASE } from "@/lib/motion";
 
 const LINKS = [
@@ -23,7 +23,7 @@ const LINKS = [
 ];
 
 export default function Navbar({ nama, waUrl }: { nama: string; waUrl: string }) {
-  const [active, setActive] = useState("proyek");
+  const [active, setActive] = useState("");
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   // Portal hanya di client; server render tanpa drawer (tetap konsisten saat hydration)
@@ -33,11 +33,13 @@ export default function Navbar({ nama, waUrl }: { nama: string; waUrl: string })
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 });
 
-  // Scroll-spy: tandai section yang sedang terlihat
+  // Scroll-spy: tandai section yang sedang terlihat; clear saat masih di hero
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
-        for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
+        for (const e of entries) {
+          if (e.isIntersecting) setActive(e.target.id);
+        }
       },
       { rootMargin: "-40% 0px -55% 0px" },
     );
@@ -49,7 +51,14 @@ export default function Navbar({ nama, waUrl }: { nama: string; waUrl: string })
   }, []);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 80);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 80);
+      // Saat masih di hero, tidak ada link yang aktif
+      const proyekEl = document.getElementById("proyek");
+      if (proyekEl && window.scrollY < proyekEl.offsetTop - window.innerHeight * 0.6) {
+        setActive("");
+      }
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -115,9 +124,16 @@ export default function Navbar({ nama, waUrl }: { nama: string; waUrl: string })
             href={waUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden rounded-[2px] bg-[var(--accent)] px-4 py-2 text-sm font-bold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-pressed)] sm:block"
+            aria-label="Hubungi Sajida lewat WhatsApp"
+            className={`flex items-center gap-1.5 rounded-[2px] px-3 py-2 text-sm font-bold transition-colors duration-200 sm:px-4 ${
+              solid
+                ? "bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent-pressed)]"
+                : "border border-[var(--accent)] text-white hover:bg-[var(--accent)] hover:text-[var(--on-accent)]"
+            }`}
           >
-            WhatsApp
+            <MessageCircle size={16} aria-hidden />
+            <span className="hidden sm:inline">Hubungi Saya</span>
+            <span className="sm:hidden">Hubungi</span>
           </a>
           <button
             onClick={() => setOpen(true)}
@@ -183,9 +199,11 @@ export default function Navbar({ nama, waUrl }: { nama: string; waUrl: string })
                     href={waUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-auto rounded-[2px] bg-[var(--accent)] px-4 py-3 text-center text-sm font-bold text-[var(--on-accent)] hover:bg-[var(--accent-pressed)]"
+                    aria-label="Hubungi Sajida lewat WhatsApp"
+                    className="mt-auto flex items-center justify-center gap-2 rounded-[2px] bg-[var(--accent)] px-4 py-3 text-center text-sm font-bold text-[var(--on-accent)] hover:bg-[var(--accent-pressed)]"
                   >
-                    Chat via WhatsApp
+                    <MessageCircle size={16} aria-hidden />
+                    Hubungi Saya
                   </a>
                 </motion.aside>
               </>

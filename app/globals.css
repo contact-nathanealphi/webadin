@@ -105,6 +105,12 @@ body {
   outline-offset: 2px;
 }
 
+/* Titik "available" berkedip pelan di label hero */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -114,5 +120,9 @@ body {
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+  .project-card {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

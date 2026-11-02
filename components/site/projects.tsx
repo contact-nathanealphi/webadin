@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, X } from "lucide-react";
-import { EASE, staggerContainer, fadeUp } from "@/lib/motion";
+import { EASE } from "@/lib/motion";
 
 export type ProjectData = {
   id: string;
@@ -54,27 +54,16 @@ export default function Projects({ items }: { items: ProjectData[] }) {
         ))}
       </div>
 
-      <motion.ul
-        layout={!reduce}
-        variants={staggerContainer}
-        initial={reduce ? false : "hidden"}
-        animate={reduce ? "visible" : undefined}
-        whileInView={reduce ? undefined : "visible"}
-        viewport={{ once: true, amount: 0.15 }}
-        className="mt-8 grid gap-4 sm:grid-cols-2"
-      >
-        <AnimatePresence mode="popLayout">
-          {visible.map((p, i) => (
-            <motion.li
-              key={p.id}
-              layout={!reduce}
-              variants={fadeUp}
-              initial={reduce ? false : "hidden"}
-              exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.2 } }}
-              whileHover={reduce ? undefined : { y: -6 }}
-              transition={{ type: "spring", stiffness: 300, damping: 26 }}
-              className="group relative flex flex-col border-2 border-[var(--surface-strong)] bg-white"
-            >
+      <ul className="project-grid mt-8 grid gap-6 sm:grid-cols-2">
+        {visible.map((p, i) => (
+          <motion.li
+            key={p.id}
+            initial={reduce ? false : { opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: i * 0.08, ease: EASE }}
+            whileHover={reduce ? undefined : { y: -6 }}
+            className="project-card group relative flex flex-col border-2 border-[var(--surface-strong)] bg-white"
+          >
               <button onClick={() => setOpen(p)} className="flex h-full flex-col text-left">
                 {/* Nomor lembar ala gambar kerja */}
                 <span className="absolute right-3 top-3 z-10 border border-[var(--surface-strong)] bg-white/90 px-1.5 py-0.5 font-data text-[10px] tracking-wide text-[var(--ink-soft)]">
@@ -133,8 +122,7 @@ export default function Projects({ items }: { items: ProjectData[] }) {
               </button>
             </motion.li>
           ))}
-        </AnimatePresence>
-      </motion.ul>
+      </ul>
 
       <AnimatePresence>
         {open && <CaseSheet project={open} onClose={() => setOpen(null)} reduce={!!reduce} />}

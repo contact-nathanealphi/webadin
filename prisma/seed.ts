@@ -22,8 +22,8 @@ async function main() {
   // 2. Profil (singleton)
   const profileData = {
     name: "Sajida Patma Adinda",
-    tagline: "Sarjana Teknik Sipil - Pengawas Lapangan, Drafter & Perencana Struktur",
-    bio: "Sarjana Teknik Sipil Universitas Mataram (IPK 3,65/4,00) dengan pengalaman pengawasan lapangan, pembuatan gambar kerja, dan perencanaan struktur, serta manajemen konstruksi. Terbiasa menangani beberapa proyek secara paralel: pengawasan mutu, penyusunan laporan harian-mingguan-bulanan, revisi RAB (CCO), gambar CCO, hingga input data ke sistem web. Aktif sebagai mahasiswa S2 Teknik Sipil Unram dan asisten laboratorium pemetaan/SIG.",
+    tagline: "Perencana Struktur, Drafter & Pengawas Lapangan",
+    bio: "Setiap proyek yang baik dimulai dari perencanaan yang matang dan pengawasan yang konsisten. Saya Sajida, lulusan Teknik Sipil Universitas Mataram (IPK 3,65): teliti di gambar, disiplin di lapangan, rapi di laporan. Terbiasa memegang beberapa proyek paralel dan menjaga mutu tetap terkendali. Terbuka untuk posisi penuh waktu maupun kolaborasi proyek, mari berdiskusi.",
     photoUrl: "/materi/img/foto-sajida.jpg",
     email: "sajidafatmaadinda@gmail.com",
     phone: "081546015799",
@@ -187,7 +187,7 @@ async function main() {
       displayOrder: 2,
     },
     {
-      title: "Silver Winner Unram Awards 2024 - Peserta PKM dengan Capaian Prestasi Terbaik",
+      title: "Silver Winner Unram Awards 2024 - Mahasiswa Berprestasi",
       issuer: "Rektor Universitas Mataram (Unram Awards 2024)",
       issueDate: new Date("2024-11-01"),
       fileUrl: "/materi/img/sertifikat-unram-awards-2024.jpg",
