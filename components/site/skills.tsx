@@ -69,24 +69,28 @@ export default function Skills({ items }: { items: SkillData[] }) {
                     <span className="text-[15px] font-medium">{s.name}</span>
                     <span className="font-data text-xs text-[var(--ink-soft)]">{s.level}%</span>
                   </div>
-                  {/* bar pengukuran: track + tick tiap 25% + isi scaleX */}
-                  <div className="relative mt-2 h-2.5 border border-[var(--surface-strong)] bg-[var(--surface)]">
+                  {/* bar pengukuran: track penuh + isi scaleX (SATU metode saja).
+                      Fill dibuat width:100% lalu scaleX 0 -> level/100 dengan origin
+                      kiri, sehingga lebar visual akhir PERSIS = level%. Tidak lagi
+                      menggabung width:% + scaleX:% (penyebab 70% tampil ~49%). */}
+                  <div className="relative mt-2 h-2.5 min-h-[6px] w-full overflow-hidden border border-[var(--surface-strong)] bg-[var(--surface)]">
                     <motion.div
-                      className="h-full origin-left bg-[var(--accent)]"
+                      className="h-full w-full origin-left bg-[var(--accent)]"
                       initial={reduce ? false : { scaleX: 0 }}
-                      whileInView={{ scaleX: s.level / 100 }}
-                      viewport={VIEWPORT}
+                      animate={reduce ? { scaleX: s.level / 100 } : undefined}
+                      whileInView={reduce ? undefined : { scaleX: s.level / 100 }}
+                      viewport={{ once: true, amount: 0.2 }}
                       transition={{ duration: 1.1, ease: EASE }}
-                      style={{ width: `${s.level}%` }}
                     />
-                    {[25, 50, 75].map((t) => (
-                      <span
-                        key={t}
-                        aria-hidden
-                        className="absolute top-0 h-full w-px bg-[var(--ground)]/70"
-                        style={{ left: `${t}%` }}
-                      />
-                    ))}
+                    {/* tick marks overlay: tidak memotong lebar fill, tidak menerima event */}
+                    <span
+                      aria-hidden
+                      className="pointer-events-none absolute inset-0 z-20"
+                      style={{
+                        backgroundImage:
+                          "repeating-linear-gradient(90deg, transparent 0, transparent calc(25% - 1px), rgba(255,255,255,0.55) calc(25% - 1px), rgba(255,255,255,0.55) 25%)",
+                      }}
+                    />
                   </div>
                 </motion.li>
               ))}

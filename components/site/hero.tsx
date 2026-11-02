@@ -80,11 +80,11 @@ export default function Hero({
 
   return (
     <section
-      className="blueprint-grid relative flex min-h-svh flex-col overflow-hidden text-white"
+      className="blueprint-grid relative isolate flex min-h-svh flex-col overflow-hidden text-white"
       style={{ background: "linear-gradient(135deg, var(--ink) 0%, var(--navy) 100%)" }}
     >
-      {/* Latar struktur besar - sisi kanan, penuh tinggi */}
-      <BlueprintBackground className="pointer-events-none absolute inset-y-0 right-0 h-full w-[58%] opacity-60 lg:opacity-100" />
+      {/* Latar struktur besar - hide di mobile (<768px) agar tidak terpotong */}
+      <BlueprintBackground className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-[58%] opacity-60 md:block lg:opacity-100" />
 
       {/* Grain halus di atas background */}
       <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.05]">
@@ -96,7 +96,7 @@ export default function Hero({
 
       {/* Konten rata tengah vertikal; padding atas aman untuk navbar tetap */}
       <div className="mx-auto flex w-full max-w-6xl flex-1 items-center px-5 pt-28 pb-16 md:px-8 lg:pt-32">
-        <div className="grid w-full items-center gap-12 lg:grid-cols-[1fr_auto] lg:gap-16">
+        <div className="grid w-full items-center gap-6 md:gap-12 lg:grid-cols-[1fr_auto] lg:gap-16">
           {/* Kolom kiri: tipografi */}
           <motion.div
             initial="hidden"
@@ -112,7 +112,7 @@ export default function Hero({
             <motion.h1
               variants={mask}
               className="mt-4 overflow-hidden font-display font-bold leading-[0.95] tracking-tight"
-              style={{ fontSize: "clamp(3rem, 8vw, 6.5rem)" }}
+              style={{ fontSize: "clamp(2.25rem, 9vw, 6.5rem)" }}
             >
               {nama}
             </motion.h1>
@@ -157,11 +157,11 @@ export default function Hero({
 
           {/* Kolom kanan: glow + foto berlapis di depan struktur */}
           {profile.photoUrl && (
-            <div className="relative mx-auto w-full max-w-[300px] lg:max-w-[340px]">
-              {/* glow pink blur di belakang foto */}
+            <div className="relative mx-auto w-[70%] max-w-[260px] md:w-full md:max-w-[300px] lg:max-w-[340px]">
+              {/* glow pink blur di belakang foto - contained, tidak keluar layar */}
               <span
                 aria-hidden
-                className="absolute -inset-12 -z-0 rounded-full bg-[radial-gradient(circle,rgba(229,72,127,0.25)_0%,transparent_65%)]"
+                className="absolute inset-0 -z-0 rounded-full bg-[radial-gradient(circle,rgba(229,72,127,0.2)_0%,transparent_70%)] blur-2xl"
               />
               <motion.figure
                 initial={{ opacity: 0, y: 24 }}
@@ -169,9 +169,9 @@ export default function Hero({
                 transition={{ duration: 0.8, ease: EASE, delay: 0.35 }}
                 className="relative z-10 bg-[var(--ink)]/30"
               >
-                {/* dua corner marks saja: kiri atas & kanan bawah - pink */}
-                <span aria-hidden className="absolute -left-2 -top-2 h-5 w-5 border-l-2 border-t-2 border-[var(--accent)]" />
-                <span aria-hidden className="absolute -bottom-2 -right-2 h-5 w-5 border-b-2 border-r-2 border-[var(--accent)]" />
+                {/* dua corner marks dalam bingkai: kiri atas & kanan bawah - pink */}
+                <span aria-hidden className="absolute left-1 top-1 h-5 w-5 border-l-2 border-t-2 border-[var(--accent)]" />
+                <span aria-hidden className="absolute bottom-1 right-1 h-5 w-5 border-b-2 border-r-2 border-[var(--accent)]" />
                 <div className="relative aspect-[3/4] w-full overflow-hidden border border-[var(--accent)]/60">
                   <Image
                     src={profile.photoUrl}

@@ -13,6 +13,7 @@ export type CertificateData = {
   issuer: string;
   issueDate: Date | string;
   fileUrl: string | null;
+  rotate?: number | null;
 };
 
 const IMAGE_RE = /\.(png|jpe?g|webp|gif)$/i;
@@ -71,14 +72,31 @@ export default function Certificates({ items }: { items: CertificateData[] }) {
                   className="relative block aspect-[4/3] w-full overflow-hidden bg-[var(--surface)]"
                   aria-label={`Perbesar sertifikat: ${c.title}`}
                 >
-                  {/* img biasa: sumber bervariasi, contain menjaga dokumen utuh */}
-                  {/* eslint-disable-next-line @next/next/no-img-element -- rasio terkunci 4/3 + object-contain, tidak ada layout shift */}
-                  <img
-                    src={c.fileUrl!}
-                    alt={`Gambar sertifikat ${c.title}`}
-                    loading="lazy"
-                    className="h-full w-full object-contain p-1.5 transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-                  />
+                  {/* Gambar sertifikat: jika rotate != 0, gunakan tinggi penuh + transform */}
+                  {c.rotate ? (
+                    <span className="absolute inset-0 flex items-center justify-center">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- rasio terkunci 4/3 + rotasi CSS */}
+                      <img
+                        src={c.fileUrl!}
+                        alt={`Gambar sertifikat ${c.title}`}
+                        loading="lazy"
+                        style={{
+                          transform: `rotate(${c.rotate}deg)`,
+                          height: '100%',
+                          width: 'auto',
+                        }}
+                        className="object-contain"
+                      />
+                    </span>
+                  ) : (
+                    // eslint-disable-next-line @next/next/no-img-element -- rasio terkunci 4/3 + object-contain
+                    <img
+                      src={c.fileUrl!}
+                      alt={`Gambar sertifikat ${c.title}`}
+                      loading="lazy"
+                      className="h-full w-full object-contain p-1.5 transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                    />
+                  )}
                   <span className="absolute left-2.5 top-2.5 bg-[var(--surface-strong)] px-1.5 py-0.5 font-data text-[9px] font-semibold uppercase tracking-[0.15em] text-[var(--accent-pressed)]">
                     Terverifikasi
                   </span>
@@ -152,12 +170,28 @@ export default function Certificates({ items }: { items: CertificateData[] }) {
               transition={{ duration: 0.35, ease: EASE }}
               className="max-h-[92vh] w-full max-w-4xl border-2 border-[var(--surface-strong)] bg-white"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element -- zoom penuh, dimensi asli dibutuhkan */}
-              <img
-                src={images[openIdx].fileUrl!}
-                alt={`Sertifikat: ${images[openIdx].title}`}
-                className="max-h-[74vh] w-full bg-[var(--surface)] object-contain"
-              />
+              {images[openIdx].rotate ? (
+                <div className="grid max-h-[74vh] place-items-center overflow-hidden bg-[var(--surface)]">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- zoom penuh + rotasi CSS */}
+                  <img
+                    src={images[openIdx].fileUrl!}
+                    alt={`Sertifikat: ${images[openIdx].title}`}
+                    style={{
+                      transform: `rotate(${images[openIdx].rotate}deg)`,
+                      maxHeight: '74vh',
+                      width: 'auto',
+                    }}
+                    className="object-contain"
+                  />
+                </div>
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element -- zoom penuh, dimensi asli
+                <img
+                  src={images[openIdx].fileUrl!}
+                  alt={`Sertifikat: ${images[openIdx].title}`}
+                  className="max-h-[74vh] w-full bg-[var(--surface)] object-contain"
+                />
+              )}
               <figcaption className="flex items-baseline justify-between gap-4 border-t-2 border-[var(--surface-strong)] px-4 py-3">
                 <span className="text-sm font-semibold">{images[openIdx].title}</span>
                 <span className="shrink-0 font-data text-xs text-[var(--ink-soft)]">

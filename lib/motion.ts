@@ -13,8 +13,11 @@ export const DURATION = {
 
 export const STAGGER = 0.08;
 
-// Semua animasi scroll memakai whileInView + viewport di bawah ini
-export const VIEWPORT = { once: true, margin: "-80px" } as const;
+// Semua animasi scroll memakai whileInView + viewport di bawah ini.
+// PENTING: pakai `amount` (rasio elemen yang harus terlihat), BUKAN `margin`
+// negatif. Margin negatif (-80px) mengecilkan area pengamatan sehingga elemen
+// di layar kecil / saat filter berganti tidak pernah dianggap terlihat.
+export const VIEWPORT = { once: true, amount: 0.15 } as const;
 
 // Hanya transform/opacity yang dianimasikan agar tetap 60fps
 

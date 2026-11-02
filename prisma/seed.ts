@@ -198,6 +198,7 @@ async function main() {
       issuer: "Jurusan Teknik Sipil Fakultas Teknik Universitas Mataram",
       issueDate: new Date("2023-11-02"),
       fileUrl: "/materi/img/sertifikat-psig-2023.png",
+      rotate: -90,
       displayOrder: 4,
     },
     {
@@ -205,6 +206,7 @@ async function main() {
       issuer: "Jurusan Teknik Sipil Fakultas Teknik Universitas Mataram",
       issueDate: new Date("2024-12-30"),
       fileUrl: "/materi/img/sertifikat-psig-2024.png",
+      rotate: -90,
       displayOrder: 5,
     },
     {
@@ -212,6 +214,7 @@ async function main() {
       issuer: "Jurusan Teknik Sipil Fakultas Teknik Universitas Mataram",
       issueDate: new Date("2025-11-18"),
       fileUrl: "/materi/img/sertifikat-psig-2025.png",
+      rotate: -90,
       displayOrder: 6,
     },
   ];

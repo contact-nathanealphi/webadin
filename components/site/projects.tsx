@@ -57,9 +57,10 @@ export default function Projects({ items }: { items: ProjectData[] }) {
       <motion.ul
         layout={!reduce}
         variants={staggerContainer}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, margin: "-80px" }}
+        initial={reduce ? false : "hidden"}
+        animate={reduce ? "visible" : undefined}
+        whileInView={reduce ? undefined : "visible"}
+        viewport={{ once: true, amount: 0.15 }}
         className="mt-8 grid gap-4 sm:grid-cols-2"
       >
         <AnimatePresence mode="popLayout">
@@ -68,7 +69,7 @@ export default function Projects({ items }: { items: ProjectData[] }) {
               key={p.id}
               layout={!reduce}
               variants={fadeUp}
-              initial="hidden"
+              initial={reduce ? false : "hidden"}
               exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.2 } }}
               whileHover={reduce ? undefined : { y: -6 }}
               transition={{ type: "spring", stiffness: 300, damping: 26 }}

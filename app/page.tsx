@@ -110,6 +110,7 @@ export default async function Home() {
                 issuer: c.issuer,
                 issueDate: c.issueDate,
                 fileUrl: c.fileUrl,
+                rotate: c.rotate,
               }))}
             />
           ) : (
