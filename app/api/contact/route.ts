@@ -1,7 +1,7 @@
 // POST /api/contact - simpan pesan ke DB + notifikasi email ke admin
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { ok, fail, failValidation, withError } from "@/lib/http";
+import { ok, failValidation, withError } from "@/lib/http";
 import { contactSchema } from "@/lib/validation";
 import { notifyNewMessage } from "@/lib/email";
 

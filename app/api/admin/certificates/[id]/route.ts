@@ -1,5 +1,4 @@
 // /api/admin/certificates/[id] - GET, PUT, DELETE
-import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { ok, fail, failValidation } from "@/lib/http";
 import { adminRoute } from "@/lib/admin";

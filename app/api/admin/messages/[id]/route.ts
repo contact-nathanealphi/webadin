@@ -1,5 +1,4 @@
 // /api/admin/messages/[id] - GET detail & PATCH tanda dibaca/belum
-import { NextRequest } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { ok, fail, failValidation } from "@/lib/http";

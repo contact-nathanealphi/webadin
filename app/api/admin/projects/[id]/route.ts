@@ -1,5 +1,4 @@
 // /api/admin/projects/[id] - GET, PUT (ubah sebagian/seluruh), DELETE
-import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { ok, fail, failValidation } from "@/lib/http";
 import { adminRoute } from "@/lib/admin";
