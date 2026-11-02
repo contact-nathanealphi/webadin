@@ -12,11 +12,13 @@ async function main() {
     console.warn("[seed] WARNING: ADMIN_PASSWORD masih memakai nilai contoh .env.example");
   }
 
-  // 1. Akun admin tunggal
+  // 1. Akun admin tunggal. Hash selalu disegarkan dari .env agar
+  // "ubah ADMIN_PASSWORD lalu seed ulang" benar-benar mengganti password login.
+  const adminHash = await bcrypt.hash(adminPassword, 12);
   await prisma.adminUser.upsert({
     where: { email: adminEmail },
-    update: {},
-    create: { email: adminEmail, passwordHash: await bcrypt.hash(adminPassword, 12) },
+    update: { passwordHash: adminHash },
+    create: { email: adminEmail, passwordHash: adminHash },
   });
 
   // 2. Profil (singleton)
