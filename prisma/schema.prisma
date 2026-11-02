@@ -1,0 +1,118 @@
+// Skema database portofolio Sajida Patma Adinda
+// PostgreSQL (Supabase / Neon / instance lain)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Kategori proyek sesuai bidang Teknik Sipil
+enum ProjectCategory {
+  STRUKTUR
+  JALAN_TRANSPORTASI
+  MANAJEMEN_KONSTRUKSI
+}
+
+// Satu baris saja (singleton), disimpan sebagai upsert
+model Profile {
+  id                String  @id @default(cuid())
+  name              String
+  tagline           String
+  bio               String
+  photoUrl          String?
+  email             String
+  phone             String
+  linkedinUrl       String?
+  cvFileUrl         String?
+  ipk               Float?
+  whatsappUrl       String?
+  totalProjects     Int     @default(0)
+  totalCertificates Int     @default(0)
+
+  @@map("profile")
+}
+
+model Project {
+  id               String          @id @default(cuid())
+  title            String
+  category         ProjectCategory
+  shortDescription String
+  thumbnailUrl     String?
+  problem          String
+  approach         String
+  challenge        String
+  result           String
+  tools            String[]
+  displayOrder     Int             @default(0)
+  isPublished      Boolean         @default(true)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  @@index([category, isPublished])
+  @@index([displayOrder])
+  @@map("project")
+}
+
+model Skill {
+  id           String  @id @default(cuid())
+  name         String
+  level        Int // 0-100
+  category     String?
+  displayOrder Int     @default(0)
+
+  @@index([displayOrder])
+  @@map("skill")
+}
+
+model Testimonial {
+  id                String  @id @default(cuid())
+  quote             String
+  authorName        String
+  authorRole        String
+  authorInstitution String
+  authorPhotoUrl    String?
+  displayOrder      Int     @default(0)
+  isPublished       Boolean @default(true)
+
+  @@index([displayOrder])
+  @@map("testimonial")
+}
+
+model Certificate {
+  id           String   @id @default(cuid())
+  title        String
+  issuer       String
+  issueDate    DateTime
+  fileUrl      String?
+  displayOrder Int      @default(0)
+
+  @@index([displayOrder])
+  @@map("certificate")
+}
+
+// Pesan masuk dari form kontak publik
+model ContactMessage {
+  id          String   @id @default(cuid())
+  senderName  String
+  senderEmail String
+  message     String
+  isRead      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@index([isRead, createdAt])
+  @@map("contact_message")
+}
+
+// Satu user admin saja, login pakai password hash bcrypt
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  @@map("admin_user")
+}
