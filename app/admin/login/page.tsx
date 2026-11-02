@@ -41,14 +41,14 @@ function LoginForm() {
         <p className="mt-1 text-sm text-neutral-500">Masuk untuk mengelola konten situs.</p>
 
         <div className="mt-6 space-y-4">
-          <Field label="Email admin">
+          <Field label="Nama pengguna">
             <Input
-              type="email"
+              type="text"
               required
               autoComplete="username"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@example.com"
+              placeholder="Nama pengguna admin"
             />
           </Field>
           <Field label="Password">

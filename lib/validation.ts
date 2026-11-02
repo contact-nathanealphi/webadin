@@ -8,7 +8,8 @@ export const categoryEnum = z.enum([
 ]);
 
 export const loginSchema = z.object({
-  email: z.string().email("Email tidak valid"),
+  // Nama pengguna login admin: bebas (nickname/identifier), tidak harus format email
+  email: z.string().min(3, "Nama pengguna minimal 3 karakter").max(120),
   password: z.string().min(6, "Password minimal 6 karakter"),
 });
 

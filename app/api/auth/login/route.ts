@@ -26,8 +26,8 @@ export const POST = withError(async (req: NextRequest) => {
     where: { email: email.toLowerCase() },
   });
   if (!admin || !(await verifyPassword(password, admin.passwordHash))) {
-    // Pesan sengaja samar agar tidak membocorkan email mana yang terdaftar
-    return fail("Email atau password salah", 401);
+    // Pesan sengaja samar agar tidak membocorkan pengguna mana yang terdaftar
+    return fail("Nama pengguna atau password salah", 401);
   }
 
   clearAttempts(key);
