@@ -27,3 +27,4 @@ export const GET = adminRoute(async (req: NextRequest) => {
   const unreadCount = await prisma.contactMessage.count({ where: { isRead: false } });
   return ok({ messages, unreadCount });
 });
+

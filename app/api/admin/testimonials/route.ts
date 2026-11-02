@@ -17,3 +17,4 @@ export const POST = adminRoute(async (req: NextRequest) => {
   const item = await prisma.testimonial.create({ data: parsed.data });
   return ok(item, 201);
 });
+

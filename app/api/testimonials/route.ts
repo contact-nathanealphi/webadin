@@ -9,3 +9,4 @@ export const GET = withError(async () => {
   });
   return ok(testimonials);
 });
+

@@ -21,3 +21,4 @@ export const GET = withError(async (req: NextRequest) => {
   });
   return ok(projects);
 });
+

@@ -1,5 +1,5 @@
 // Format respons API konsisten: { success, data, error }
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, connection } from "next/server";
 import { ZodError } from "zod";
 
 export function ok<T>(data: T, status = 200) {
@@ -22,14 +22,23 @@ export function failValidation(err: ZodError) {
   );
 }
 
-// Pembungkus try/catch agar tiap route tidak perlu menulis ulang penanganan error
+// Pembungkus try/catch agar tiap route tidak perlu menulis ulang penanganan error.
+// connection() memaksa rute API selalu dinamis (tidak ikut prerender saat build
+// karena cacheComponents aktif). Error kendali-alir Next (punya digest, mis.
+// bailout prerender) diteruskan ulang, tidak boleh diubah jadi respons 500.
 type Handler<C> = (req: NextRequest, ctx: C) => Promise<Response>;
+
+function isNextControlFlowError(e: unknown): boolean {
+  return typeof e === "object" && e !== null && "digest" in e;
+}
 
 export function withError<C>(handler: Handler<C>): Handler<C> {
   return async (req, ctx) => {
+    await connection();
     try {
       return await handler(req, ctx);
     } catch (e) {
+      if (isNextControlFlowError(e)) throw e;
       console.error("[api-error]", e);
       return fail("Terjadi kesalahan pada server", 500);
     }

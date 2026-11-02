@@ -17,3 +17,4 @@ export const POST = adminRoute(async (req: NextRequest) => {
   const skill = await prisma.skill.create({ data: parsed.data });
   return ok(skill, 201);
 });
+

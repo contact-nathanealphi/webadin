@@ -32,3 +32,4 @@ export const PUT = adminRoute(async (req: NextRequest) => {
     : await prisma.profile.create({ data });
   return ok(profile);
 });
+

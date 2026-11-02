@@ -20,3 +20,4 @@ export const POST = adminRoute(async (req: NextRequest) => {
   const project = await prisma.project.create({ data: parsed.data });
   return ok(project, 201);
 });
+

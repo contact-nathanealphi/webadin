@@ -17,3 +17,4 @@ export const POST = adminRoute(async (req: NextRequest) => {
     throw e;
   }
 });
+

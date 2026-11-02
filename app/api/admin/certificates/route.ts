@@ -19,3 +19,4 @@ export const POST = adminRoute(async (req: NextRequest) => {
   const item = await prisma.certificate.create({ data: parsed.data });
   return ok(item, 201);
 });
+

@@ -7,3 +7,4 @@ export async function POST() {
   res.cookies.set(SESSION_COOKIE, "", { path: "/", maxAge: 0 });
   return res;
 }
+

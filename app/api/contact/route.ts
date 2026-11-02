@@ -17,3 +17,4 @@ export const POST = withError(async (req: NextRequest) => {
 
   return ok({ id: msg.id, notified: emailed }, 201);
 });
+

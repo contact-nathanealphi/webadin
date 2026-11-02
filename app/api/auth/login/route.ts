@@ -25,3 +25,4 @@ export const POST = withError(async (req: NextRequest) => {
   res.cookies.set(SESSION_COOKIE, token, sessionCookieOptions);
   return res;
 });
+

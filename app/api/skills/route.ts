@@ -8,3 +8,4 @@ export const GET = withError(async () => {
   });
   return ok(skills);
 });
+

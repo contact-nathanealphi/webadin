@@ -29,3 +29,4 @@ export const PATCH = adminRoute<Ctx>(async (req, ctx) => {
   });
   return ok(msg);
 });
+

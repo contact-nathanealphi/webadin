@@ -32,3 +32,4 @@ export const DELETE = adminRoute<Ctx>(async (req, ctx) => {
   await prisma.skill.delete({ where: { id } });
   return ok({ deleted: id });
 });
+

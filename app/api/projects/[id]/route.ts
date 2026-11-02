@@ -13,3 +13,4 @@ export const GET = withError(
     return ok(project);
   },
 );
+
