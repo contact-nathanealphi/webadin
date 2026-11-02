@@ -3,7 +3,6 @@ import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import Projects, { type ProjectData } from "@/components/site/projects";
 import Skills, { type SkillData } from "@/components/site/skills";
-import ContactForm from "@/components/site/contact-form";
 
 // Halaman ini membaca database saat request, jadi tidak boleh di-prerender
 export const instant = false;
@@ -35,7 +34,7 @@ export default async function Home() {
       <Header nama={nama} waUrl={waUrl} />
 
       <main>
-        <Hero profile={profile} projectCount={projects.length} certCount={certificates.length} />
+        <Hero profile={profile} />
 
         <Section id="proyek" title="Proyek" note={projects.length ? `${projects.length} studi kasus` : undefined}>
           {projects.length ? (
@@ -59,7 +58,7 @@ export default async function Home() {
               {testimonials.map((t) => (
                 <figure
                   key={t.id}
-                  className="rounded-xl border-2 border-[var(--surface-strong)] bg-white p-6"
+                  className="border-2 border-[var(--surface-strong)] bg-white p-6"
                 >
                   <blockquote className="text-[15px] leading-relaxed">{t.quote}</blockquote>
                   <figcaption className="mt-4 flex items-center gap-3">
@@ -93,7 +92,7 @@ export default async function Home() {
           {certificates.length ? (
             <ul className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {certificates.map((c) => (
-                <li key={c.id} className="overflow-hidden rounded-xl border-2 border-[var(--surface-strong)] bg-white">
+                <li key={c.id} className="overflow-hidden border-2 border-[var(--surface-strong)] bg-white">
                   {c.fileUrl && /\.(png|jpe?g|webp|gif)$/i.test(c.fileUrl) ? (
                     <a href={c.fileUrl} target="_blank" rel="noopener noreferrer" className="block bg-[var(--surface)]">
                       {/* img biasa: rasio tiap sertifikat berbeda (portrait/landscape),
@@ -138,38 +137,34 @@ export default async function Home() {
         </Section>
 
         <Section id="kontak" title="Hubungi Saya">
-          <div className="grid gap-10 lg:grid-cols-[1fr_360px]">
-            <ContactForm />
-            <aside className="space-y-4">
-              <h3 className="text-sm font-bold">Langsung terhubung</h3>
+          <div className="max-w-2xl border-2 border-[var(--ink)]">
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-baseline justify-between gap-4 px-5 py-4 transition-colors hover:bg-[var(--surface)]"
+            >
+              <span className="font-data text-xs uppercase tracking-wide text-[var(--ink-soft)]">WhatsApp</span>
+              <span className="text-[15px] font-bold">{profile?.phone ?? "0815-4601-5799"} &nearr;</span>
+            </a>
+            <a
+              href={emailUrl}
+              className="flex items-baseline justify-between gap-4 border-t-2 border-[var(--surface-strong)] px-5 py-4 transition-colors hover:bg-[var(--surface)]"
+            >
+              <span className="font-data text-xs uppercase tracking-wide text-[var(--ink-soft)]">Email</span>
+              <span className="text-[15px] font-bold">{profile?.email ?? "sajidafatmaadinda@gmail.com"} &nearr;</span>
+            </a>
+            {profile?.cvFileUrl && (
               <a
-                href={waUrl}
+                href={profile.cvFileUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block rounded-lg bg-[var(--accent)] px-5 py-3.5 text-center text-[15px] font-bold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-pressed)]"
+                className="flex items-baseline justify-between gap-4 border-t-2 border-[var(--surface-strong)] px-5 py-4 transition-colors hover:bg-[var(--surface)]"
               >
-                Chat via WhatsApp
+                <span className="font-data text-xs uppercase tracking-wide text-[var(--ink-soft)]">CV</span>
+                <span className="text-[15px] font-bold">Unduh PDF &nearr;</span>
               </a>
-              <a
-                href={emailUrl}
-                className="block rounded-lg border-2 border-[var(--surface-strong)] px-5 py-3.5 text-center text-[15px] font-bold transition-colors hover:bg-[var(--surface)]"
-              >
-                {profile?.email ?? "sajidafatmaadinda@gmail.com"}
-              </a>
-              {profile?.phone && (
-                <p className="font-data text-xs text-[var(--ink-soft)]">Telp: {profile.phone}</p>
-              )}
-              {profile?.cvFileUrl && (
-                <a
-                  href={profile.cvFileUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-block text-sm font-bold underline underline-offset-4 hover:text-[var(--accent)]"
-                >
-                  Unduh CV (PDF)
-                </a>
-              )}
-            </aside>
+            )}
           </div>
         </Section>
       </main>
@@ -196,7 +191,7 @@ function Header({ nama, waUrl }: { nama: string; waUrl: string }) {
           href={waUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-bold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-pressed)]"
+          className="rounded-sm bg-[var(--accent)] px-4 py-2 text-sm font-bold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-pressed)]"
         >
           WhatsApp
         </a>
@@ -205,18 +200,10 @@ function Header({ nama, waUrl }: { nama: string; waUrl: string }) {
   );
 }
 
-function Hero({
-  profile,
-  projectCount,
-  certCount,
-}: {
-  profile: Awaited<ReturnType<typeof prisma.profile.findFirst>>;
-  projectCount: number;
-  certCount: number;
-}) {
+function Hero({ profile }: { profile: Awaited<ReturnType<typeof prisma.profile.findFirst>> }) {
   return (
-    <section className="mx-auto max-w-6xl px-5 pb-4 pt-14 md:px-8 md:pt-20">
-      <div className="grid items-start gap-10 lg:grid-cols-[1fr_auto]">
+    <section className="grid-paper border-b-2 border-[var(--surface-strong)]">
+      <div className="mx-auto grid max-w-6xl items-start gap-10 px-5 pb-14 pt-14 md:px-8 md:pt-20 lg:grid-cols-[1fr_auto]">
         <div className="max-w-2xl">
           <h1 className="font-display text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl">
             {profile?.name ?? "Sajida Patma Adinda"}
@@ -230,7 +217,7 @@ function Hero({
           <div className="mt-8 flex flex-wrap gap-3">
             <a
               href="#proyek"
-              className="rounded-md bg-[var(--accent)] px-5 py-3 text-[15px] font-bold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-pressed)]"
+              className="rounded-sm bg-[var(--accent)] px-5 py-3 text-[15px] font-bold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-pressed)]"
             >
               Lihat proyek
             </a>
@@ -239,14 +226,14 @@ function Hero({
                 href={profile.cvFileUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-md border-2 border-[var(--ink)] px-5 py-3 text-[15px] font-bold transition-colors hover:bg-[var(--surface)]"
+                className="rounded-sm border-2 border-[var(--ink)] bg-white px-5 py-3 text-[15px] font-bold transition-colors hover:bg-[var(--surface)]"
               >
                 Unduh CV
               </a>
             ) : (
               <a
                 href="#kontak"
-                className="rounded-md border-2 border-[var(--ink)] px-5 py-3 text-[15px] font-bold transition-colors hover:bg-[var(--surface)]"
+                className="rounded-sm border-2 border-[var(--ink)] bg-white px-5 py-3 text-[15px] font-bold transition-colors hover:bg-[var(--surface)]"
               >
                 Hubungi saya
               </a>
@@ -254,24 +241,27 @@ function Hero({
           </div>
         </div>
 
-        {/* Blok data bergaya title block gambar kerja */}
-        <dl className="grid w-full max-w-xs grid-cols-2 gap-px overflow-hidden rounded-xl border-2 border-[var(--ink)] bg-[var(--ink)] font-data">
-          <DataCell label="IPK" value={profile?.ipk != null ? profile.ipk.toFixed(2) : "-"} />
-          <DataCell label="Proyek" value={String(projectCount)} />
-          <DataCell label="Sertifikat" value={String(certCount)} />
-          <DataCell label="Bidang" value="Sipil" />
-        </dl>
+        {/* Foto profil dalam bingkai lembar gambar kerja + label seperti title block */}
+        {profile?.photoUrl && (
+          <figure className="w-full max-w-[300px] justify-self-center border-2 border-[var(--ink)] bg-white lg:justify-self-end">
+            <div className="relative aspect-[3/4] w-full overflow-hidden bg-[var(--surface)]">
+              <Image
+                src={profile.photoUrl}
+                alt={`Foto ${profile.name ?? "Sajida Patma Adinda"}`}
+                fill
+                sizes="(min-width: 1024px) 296px, 80vw"
+                className="object-cover object-center"
+                priority
+              />
+            </div>
+            <figcaption className="flex items-baseline justify-between gap-3 border-t-2 border-[var(--ink)] px-3.5 py-2 font-data text-[11px] uppercase tracking-wide text-[var(--ink-soft)]">
+              <span>{profile?.name ?? "Sajida Patma Adinda"}</span>
+              <span>Teknik Sipil</span>
+            </figcaption>
+          </figure>
+        )}
       </div>
     </section>
-  );
-}
-
-function DataCell({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="bg-white px-5 py-4">
-      <dt className="text-xs uppercase tracking-wide text-[var(--ink-soft)]">{label}</dt>
-      <dd className="mt-1 text-2xl font-bold">{value}</dd>
-    </div>
   );
 }
 
@@ -288,9 +278,17 @@ function Section({
 }) {
   return (
     <section id={id} className="mx-auto max-w-6xl scroll-mt-28 px-5 py-16 md:px-8 md:py-20">
-      <div className="mb-8 flex items-baseline justify-between gap-6 border-b-2 border-[var(--ink)] pb-3">
-        <h2 className="font-display text-2xl font-bold md:text-3xl">{title}</h2>
-        {note && <span className="font-data text-xs text-[var(--ink-soft)]">{note}</span>}
+      <div className="mb-8">
+        <div className="flex items-baseline justify-between gap-6">
+          <h2 className="font-display text-2xl font-bold md:text-3xl">{title}</h2>
+          {note && <span className="font-data text-xs text-[var(--ink-soft)]">{note}</span>}
+        </div>
+        {/* garis dimensi seperti pada gambar kerja */}
+        <div className="relative mt-2.5 h-[10px]">
+          <span className="absolute inset-x-0 top-0 h-[2px] bg-[var(--ink)]" />
+          <span className="absolute left-0 top-0 h-[10px] w-[2px] bg-[var(--ink)]" />
+          <span className="absolute right-0 top-0 h-[10px] w-[2px] bg-[var(--ink)]" />
+        </div>
       </div>
       {children}
     </section>
@@ -302,9 +300,7 @@ function Footer({ nama }: { nama: string }) {
     <footer className="border-t-2 border-[var(--surface-strong)]">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-8 text-sm text-[var(--ink-soft)] md:px-8">
         <span>&copy; {new Date().getFullYear()} {nama}</span>
-        <a href="/admin" className="font-semibold hover:text-[var(--ink)]">
-          Masuk admin
-        </a>
+        <span className="font-data text-xs uppercase tracking-wide">Portofolio Teknik Sipil</span>
       </div>
     </footer>
   );

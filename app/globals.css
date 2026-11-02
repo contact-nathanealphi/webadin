@@ -46,6 +46,14 @@ body {
   color: var(--on-accent);
 }
 
+/* Motif kertas gambar: kisi tipis warna surface untuk latar hero */
+.grid-paper {
+  background-image:
+    linear-gradient(var(--surface) 1px, transparent 1px),
+    linear-gradient(90deg, var(--surface) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
 /* Fokus keyboard yang terlihat */
 :focus-visible {
   outline: 2px solid var(--accent);

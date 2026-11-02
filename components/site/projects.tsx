@@ -78,7 +78,7 @@ export default function Projects({ items }: { items: ProjectData[] }) {
                   ))}
                 </span>
               </span>
-              <span className="whitespace-nowrap rounded-full bg-[var(--surface-strong)] px-3 py-1 text-xs font-semibold">
+              <span className="whitespace-nowrap border-2 border-[var(--surface-strong)] bg-[var(--surface)] px-2.5 py-1 font-data text-[11px] uppercase tracking-wide">
                 {CATEGORY_LABEL[p.category]}
               </span>
             </button>
@@ -109,10 +109,10 @@ function FilterChip({
     <button
       onClick={onClick}
       aria-pressed={active}
-      className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+      className={`rounded-sm border-2 px-4 py-2 text-sm font-semibold transition-colors ${
         active
-          ? "bg-[var(--accent)] text-[var(--on-accent)]"
-          : "bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-strong)]"
+          ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
+          : "border-[var(--surface-strong)] bg-white text-[var(--ink)] hover:border-[var(--ink)]"
       }`}
     >
       {children}
@@ -131,7 +131,7 @@ function CaseSheet({ project, onClose }: { project: ProjectData; onClose: () => 
         role="dialog"
         aria-modal="true"
         aria-label={project.title}
-        className="max-h-[88vh] w-full max-w-xl overflow-y-auto rounded-t-2xl bg-white p-7 sm:rounded-2xl"
+        className="max-h-[88vh] w-full max-w-xl overflow-y-auto rounded-t-lg bg-white p-7 sm:rounded-lg sm:border-2 sm:border-[var(--ink)]"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -145,7 +145,7 @@ function CaseSheet({ project, onClose }: { project: ProjectData; onClose: () => 
           <button
             onClick={onClose}
             aria-label="Tutup"
-            className="rounded-full bg-[var(--surface)] px-3 py-1.5 text-sm font-semibold hover:bg-[var(--surface-strong)]"
+            className="border-2 border-[var(--surface-strong)] bg-[var(--surface)] px-3 py-1.5 text-sm font-semibold hover:border-[var(--ink)]"
           >
             Tutup
           </button>
@@ -164,7 +164,7 @@ function CaseSheet({ project, onClose }: { project: ProjectData; onClose: () => 
         <dl className="mt-6 space-y-5">
           {CASE_LABELS.map(([key, label]) => (
             <div key={key}>
-              <dt className="text-xs font-bold uppercase tracking-wide text-[var(--accent)]">
+              <dt className="font-data text-xs font-bold uppercase tracking-wide text-[var(--accent)]">
                 {label}
               </dt>
               <dd className="mt-1 text-[15px] leading-relaxed">{project[key]}</dd>
