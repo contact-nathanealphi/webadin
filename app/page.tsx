@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import Navbar from "@/components/site/navbar";
 import Hero from "@/components/site/hero";
-import Projects, { type ProjectData } from "@/components/site/projects";
+import Projects from "@/components/site/projects";
 import Skills, { type SkillData } from "@/components/site/skills";
 import Certificates from "@/components/site/certificates";
 import ContactPanel from "@/components/site/contact-panel";
@@ -49,7 +49,14 @@ export default async function Home() {
 
         <Section id="proyek" num="01" title="Proyek" note={projects.length ? `${projects.length} studi kasus` : undefined}>
           {projects.length ? (
-            <Projects items={projects as ProjectData[]} />
+            <Projects
+              waUrl={waUrl}
+              items={projects.map((p) => ({
+                ...p,
+                // Gambar dokumentasi hanya bila ada thumbnail; proyek lain tanpa gambar.
+                images: p.thumbnailUrl ? [{ src: p.thumbnailUrl }] : undefined,
+              }))}
+            />
           ) : (
             <p className="text-[var(--ink-soft)]">Belum ada proyek yang dipublikasikan.</p>
           )}

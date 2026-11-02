@@ -2,10 +2,10 @@
 // Galeri sertifikat: grid rasio seragam 4/3 (object-contain, latar pink muda),
 // badge TERVERIFIKASI kuning, tilt halus saat hover, lightbox dengan navigasi.
 
-import { useCallback, useEffect, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import { EASE, VIEWPORT, fadeUp, staggerContainer } from "@/lib/motion";
+import { useCallback, useState } from "react";
+import { motion } from "framer-motion";
+import { VIEWPORT, fadeUp, staggerContainer } from "@/lib/motion";
+import Lightbox, { type LightboxImage } from "@/components/site/lightbox";
 
 export type CertificateData = {
   id: string;
@@ -23,28 +23,19 @@ const fmtDate = (d: Date | string) =>
 
 export default function Certificates({ items }: { items: CertificateData[] }) {
   const [openIdx, setOpenIdx] = useState<number | null>(null);
-  const reduce = useReducedMotion();
 
   const images = items.filter((c) => c.fileUrl && IMAGE_RE.test(c.fileUrl));
 
-  const move = useCallback(
-    (dir: 1 | -1) => {
-      setOpenIdx((cur) => (cur === null ? cur : (cur + dir + images.length) % images.length));
-    },
-    [images.length],
-  );
+  // Siapkan data untuk Lightbox bersama
+  const lightboxImages: LightboxImage[] = images.map((c) => ({
+    src: c.fileUrl!,
+    alt: `Sertifikat: ${c.title}`,
+    caption: c.title,
+    rotate: c.rotate,
+  }));
 
-  // Navigasi keyboard saat lightbox terbuka
-  useEffect(() => {
-    if (openIdx === null) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpenIdx(null);
-      if (e.key === "ArrowRight") move(1);
-      if (e.key === "ArrowLeft") move(-1);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [openIdx, move]);
+  const closeLightbox = useCallback(() => setOpenIdx(null), []);
+  const navigateLightbox = useCallback((idx: number) => setOpenIdx(idx), []);
 
   return (
     <>
@@ -123,85 +114,13 @@ export default function Certificates({ items }: { items: CertificateData[] }) {
         })}
       </motion.ul>
 
-      {/* Lightbox */}
-      <AnimatePresence>
-        {openIdx !== null && images[openIdx] && (
-          <motion.div
-            className="fixed inset-0 z-50 grid place-items-center bg-[var(--ink)]/80 p-4 backdrop-blur-sm"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: reduce ? 0.01 : 0.25 }}
-            onClick={(e) => e.target === e.currentTarget && setOpenIdx(null)}
-            role="dialog"
-            aria-modal="true"
-            aria-label={images[openIdx].title}
-          >
-            <button
-              onClick={() => setOpenIdx(null)}
-              aria-label="Tutup"
-              className="absolute right-4 top-4 z-10 border-2 border-[var(--surface-strong)]/50 p-2 text-[var(--surface-strong)] hover:border-[var(--accent)] hover:text-white"
-            >
-              <X size={18} />
-            </button>
-            {images.length > 1 && (
-              <>
-                <button
-                  onClick={() => move(-1)}
-                  aria-label="Sertifikat sebelumnya"
-                  className="absolute left-3 top-1/2 z-10 -translate-y-1/2 border-2 border-[var(--surface-strong)]/50 p-2 text-[var(--surface-strong)] hover:border-[var(--accent)] hover:text-white sm:left-6"
-                >
-                  <ChevronLeft size={20} />
-                </button>
-                <button
-                  onClick={() => move(1)}
-                  aria-label="Sertifikat berikutnya"
-                  className="absolute right-3 top-1/2 z-10 -translate-y-1/2 border-2 border-[var(--surface-strong)]/50 p-2 text-[var(--surface-strong)] hover:border-[var(--accent)] hover:text-white sm:right-6"
-                >
-                  <ChevronRight size={20} />
-                </button>
-              </>
-            )}
-            <motion.figure
-              key={images[openIdx].id}
-              initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
-              transition={{ duration: 0.35, ease: EASE }}
-              className="max-h-[92vh] w-full max-w-4xl border-2 border-[var(--surface-strong)] bg-white"
-            >
-              {images[openIdx].rotate ? (
-                <div className="grid max-h-[74vh] place-items-center overflow-hidden bg-[var(--surface)]">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- zoom penuh + rotasi CSS */}
-                  <img
-                    src={images[openIdx].fileUrl!}
-                    alt={`Sertifikat: ${images[openIdx].title}`}
-                    style={{
-                      transform: `rotate(${images[openIdx].rotate}deg)`,
-                      maxHeight: '74vh',
-                      width: 'auto',
-                    }}
-                    className="object-contain"
-                  />
-                </div>
-              ) : (
-                // eslint-disable-next-line @next/next/no-img-element -- zoom penuh, dimensi asli
-                <img
-                  src={images[openIdx].fileUrl!}
-                  alt={`Sertifikat: ${images[openIdx].title}`}
-                  className="max-h-[74vh] w-full bg-[var(--surface)] object-contain"
-                />
-              )}
-              <figcaption className="flex items-baseline justify-between gap-4 border-t-2 border-[var(--surface-strong)] px-4 py-3">
-                <span className="text-sm font-semibold">{images[openIdx].title}</span>
-                <span className="shrink-0 font-data text-xs text-[var(--ink-soft)]">
-                  {openIdx + 1} / {images.length}
-                </span>
-              </figcaption>
-            </motion.figure>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Lightbox bersama */}
+      <Lightbox
+        images={lightboxImages}
+        openIdx={openIdx}
+        onClose={closeLightbox}
+        onNavigate={navigateLightbox}
+      />
     </>
   );
 }
