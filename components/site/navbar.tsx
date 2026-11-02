@@ -3,8 +3,9 @@
 // + blur setelah scroll 80px. Progress scroll pink, scroll-spy garis bawah,
 // drawer mobile di-render lewat portal agar tidak terklip oleh backdrop-blur header.
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useRouter } from "next/navigation";
 import {
   AnimatePresence,
   motion,
@@ -29,6 +30,26 @@ export default function Navbar({ nama, waUrl }: { nama: string; waUrl: string })
   // Portal hanya di client; server render tanpa drawer (tetap konsisten saat hydration)
   const [mounted] = useState(() => typeof document !== "undefined");
   const reduce = useReducedMotion();
+  const router = useRouter();
+
+  // Gerbang tersembunyi admin: 5 klik logo dalam jendela 2 detik. Pakai ref agar
+  // tidak memicu re-render dan tidak ada jejak visual apa pun di DOM.
+  const logoClicks = useRef(0);
+  const logoLastClick = useRef(0);
+
+  function onLogoClick(e: React.MouseEvent<HTMLAnchorElement>) {
+    e.preventDefault();
+    // Perilaku normal: kembali ke atas dengan halus
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    const now = Date.now();
+    logoClicks.current = now - logoLastClick.current < 2000 ? logoClicks.current + 1 : 1;
+    logoLastClick.current = now;
+    if (logoClicks.current >= 5) {
+      logoClicks.current = 0;
+      logoLastClick.current = 0;
+      router.push("/admin/login");
+    }
+  }
 
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 });
@@ -84,7 +105,8 @@ export default function Navbar({ nama, waUrl }: { nama: string; waUrl: string })
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-5 py-2 md:px-8">
         <a
           href="#"
-          className={`font-display text-lg font-bold tracking-tight transition-colors ${
+          onClick={onLogoClick}
+          className={`font-display text-lg font-bold tracking-tight transition-colors select-none [touch-action:manipulation] ${
             solid ? "text-[var(--ink)]" : "text-white"
           }`}
         >

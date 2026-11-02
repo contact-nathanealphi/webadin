@@ -6,14 +6,17 @@ import { SESSION_COOKIE, verifySession } from "./lib/session";
 export default async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
-  // Halaman admin: belum login -> redirect ke form login
+  // Halaman admin: belum login -> redirect ke beranda (bukan ke form login,
+  // supaya path admin tidak terbongkar lewat penelusuran URL).
   if (pathname.startsWith("/admin")) {
-    if (pathname === "/admin/login") return NextResponse.next();
     const session = await verifySession(req.cookies.get(SESSION_COOKIE)?.value);
+    if (pathname === "/admin/login") {
+      // Sudah punya sesi valid tidak perlu melihat form login lagi
+      if (session) return NextResponse.redirect(new URL("/admin/dashboard", req.url));
+      return NextResponse.next();
+    }
     if (!session) {
-      const loginUrl = new URL("/admin/login", req.url);
-      loginUrl.searchParams.set("next", pathname);
-      return NextResponse.redirect(loginUrl);
+      return NextResponse.redirect(new URL("/", req.url));
     }
     return NextResponse.next();
   }
