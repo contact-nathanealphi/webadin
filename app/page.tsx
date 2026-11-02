@@ -91,30 +91,44 @@ export default async function Home() {
           note={certificates.length ? `${certificates.length} dokumen terverifikasi` : undefined}
         >
           {certificates.length ? (
-            <ul className="grid gap-px overflow-hidden rounded-xl border-2 border-[var(--surface-strong)] bg-[var(--surface-strong)] sm:grid-cols-2">
+            <ul className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {certificates.map((c) => (
-                <li key={c.id} className="flex items-baseline justify-between gap-4 bg-white px-5 py-4">
-                  <span>
-                    <span className="block text-[15px] font-semibold leading-snug">{c.title}</span>
-                    <span className="mt-0.5 block text-sm text-[var(--ink-soft)]">{c.issuer}</span>
-                  </span>
-                  <span className="flex shrink-0 flex-col items-end gap-1">
-                    <span className="font-data text-xs text-[var(--ink-soft)]">
-                      {new Intl.DateTimeFormat("id-ID", { month: "short", year: "numeric" }).format(
-                        c.issueDate,
-                      )}
-                    </span>
-                    {c.fileUrl && (
+                <li key={c.id} className="overflow-hidden rounded-xl border-2 border-[var(--surface-strong)] bg-white">
+                  {c.fileUrl && /\.(png|jpe?g|webp|gif)$/i.test(c.fileUrl) ? (
+                    <a href={c.fileUrl} target="_blank" rel="noopener noreferrer" className="block bg-[var(--surface)]">
+                      {/* img biasa: rasio tiap sertifikat berbeda (portrait/landscape),
+                          next/image dengan width/height tetap akan memicu layout shift */}
+                      {/* eslint-disable-next-line @next/next/no-img-element -- dimensi file bervariasi, tidak bisa pakai width/height terkunci */}
+                      <img
+                        src={c.fileUrl}
+                        alt={`Gambar sertifikat ${c.title}`}
+                        loading="lazy"
+                        className="h-auto w-full transition-transform duration-300 ease-out hover:scale-[1.02] motion-reduce:transition-none motion-reduce:hover:scale-100"
+                      />
+                    </a>
+                  ) : (
+                    c.fileUrl && (
                       <a
                         href={c.fileUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-sm font-bold text-[var(--accent-pressed)] underline underline-offset-4 hover:text-[var(--accent)]"
+                        className="block bg-[var(--surface)] px-5 py-8 text-center text-sm font-bold"
                       >
-                        Lihat
+                        Buka dokumen
                       </a>
-                    )}
-                  </span>
+                    )
+                  )}
+                  <div className="flex items-baseline justify-between gap-3 px-5 py-4">
+                    <span>
+                      <span className="block text-[15px] font-semibold leading-snug">{c.title}</span>
+                      <span className="mt-0.5 block text-sm text-[var(--ink-soft)]">{c.issuer}</span>
+                    </span>
+                    <span className="shrink-0 font-data text-xs text-[var(--ink-soft)]">
+                      {new Intl.DateTimeFormat("id-ID", { month: "short", year: "numeric" }).format(
+                        c.issueDate,
+                      )}
+                    </span>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -168,15 +182,15 @@ export default async function Home() {
 function Header({ nama, waUrl }: { nama: string; waUrl: string }) {
   return (
     <header className="sticky top-0 z-40 border-b-2 border-[var(--surface-strong)] bg-white/95 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-5 py-3.5 md:px-8">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-5 py-3.5 md:px-8">
         <a href="#" className="font-display text-lg font-bold tracking-tight">
           {nama}
         </a>
-        <nav className="hidden gap-6 text-sm font-semibold sm:flex" aria-label="Navigasi bagian">
-          <a href="#proyek" className="text-[var(--ink-soft)] hover:text-[var(--ink)]">Proyek</a>
-          <a href="#keahlian" className="text-[var(--ink-soft)] hover:text-[var(--ink)]">Keahlian</a>
-          <a href="#sertifikat" className="text-[var(--ink-soft)] hover:text-[var(--ink)]">Sertifikat</a>
-          <a href="#kontak" className="text-[var(--ink-soft)] hover:text-[var(--ink)]">Kontak</a>
+        <nav className="order-last -mx-1 flex w-full gap-1 overflow-x-auto pb-1 text-sm font-semibold sm:order-none sm:mx-0 sm:w-auto sm:gap-6" aria-label="Navigasi bagian">
+          <a href="#proyek" className="whitespace-nowrap px-2 py-1 text-[var(--ink-soft)] hover:text-[var(--ink)] sm:px-0">Proyek</a>
+          <a href="#keahlian" className="whitespace-nowrap px-2 py-1 text-[var(--ink-soft)] hover:text-[var(--ink)] sm:px-0">Keahlian</a>
+          <a href="#sertifikat" className="whitespace-nowrap px-2 py-1 text-[var(--ink-soft)] hover:text-[var(--ink)] sm:px-0">Sertifikat</a>
+          <a href="#kontak" className="whitespace-nowrap px-2 py-1 text-[var(--ink-soft)] hover:text-[var(--ink)] sm:px-0">Kontak</a>
         </nav>
         <a
           href={waUrl}
@@ -273,7 +287,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className="mx-auto max-w-6xl scroll-mt-20 px-5 py-16 md:px-8 md:py-20">
+    <section id={id} className="mx-auto max-w-6xl scroll-mt-28 px-5 py-16 md:px-8 md:py-20">
       <div className="mb-8 flex items-baseline justify-between gap-6 border-b-2 border-[var(--ink)] pb-3">
         <h2 className="font-display text-2xl font-bold md:text-3xl">{title}</h2>
         {note && <span className="font-data text-xs text-[var(--ink-soft)]">{note}</span>}

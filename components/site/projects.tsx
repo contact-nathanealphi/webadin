@@ -1,5 +1,6 @@
 "use client";
 // Daftar proyek + filter kategori + modal studi kasus.
+import Image from "next/image";
 import { useState } from "react";
 
 export type ProjectData = {
@@ -53,9 +54,18 @@ export default function Projects({ items }: { items: ProjectData[] }) {
           <li key={p.id} className="border-b-2 border-[var(--surface)] first:border-t-2">
             <button
               onClick={() => setOpen(p)}
-              className="group grid w-full grid-cols-[1fr_auto] items-baseline gap-4 py-6 text-left transition-colors hover:bg-[var(--surface)]/60"
+              className="group flex w-full items-start gap-4 py-6 text-left transition-colors hover:bg-[var(--surface)]/60"
             >
-              <span>
+              {p.thumbnailUrl && (
+                <Image
+                  src={p.thumbnailUrl}
+                  alt=""
+                  width={160}
+                  height={112}
+                  className="hidden h-24 w-36 shrink-0 rounded-md border-2 border-[var(--surface-strong)] bg-white object-contain sm:block"
+                />
+              )}
+              <span className="min-w-0 flex-1">
                 <span className="block font-display text-xl font-semibold text-[var(--ink)] md:text-2xl">
                   {p.title}
                 </span>
@@ -140,6 +150,16 @@ function CaseSheet({ project, onClose }: { project: ProjectData; onClose: () => 
             Tutup
           </button>
         </div>
+
+        {project.thumbnailUrl && (
+          <Image
+            src={project.thumbnailUrl}
+            alt={`Dokumen gambar proyek: ${project.title}`}
+            width={640}
+            height={420}
+            className="mt-5 max-h-64 w-full rounded-lg border-2 border-[var(--surface-strong)] bg-white object-contain"
+          />
+        )}
 
         <dl className="mt-6 space-y-5">
           {CASE_LABELS.map(([key, label]) => (

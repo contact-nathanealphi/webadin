@@ -62,4 +62,4 @@ Backend + CMS admin panel + frontend publik untuk website portofolio mahasiswa T
 - Semua response API memakai format `{ success, data, error }`.
 - Upload dibatasi image (jpg/png/webp/gif) dan PDF, maksimal 5 MB.
 - Testimoni dari seed berstatus draft (tidak tampil) - ganti dengan testimoni asli lewat admin.
-- Judul sertifikat PSIG di seed masih perlu dikonfirmasi ulang lewat menu Sertifikat di admin.
+- Sertifikat ditampilkan sebagai gambar PNG hasil konversi dari PDF (`public/materi/img/`); sumber PDF asli tetap tersimpan di `public/materi/`.

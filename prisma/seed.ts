@@ -44,6 +44,7 @@ async function main() {
     {
       title: "Drafter & Insinyur Struktur Proyek Villa 2 Lantai",
       category: "STRUKTUR" as const,
+      thumbnailUrl: "/materi/img/layout-villa.png",
       shortDescription:
         "Gambar kerja arsitektur, struktur, dan MEP serta laporan perhitungan struktur untuk villa di Lombok, PT Samudra Banyu Biru Pratama.",
       problem:
@@ -168,41 +169,42 @@ async function main() {
   const skillCount = await prisma.skill.count();
   if (skillCount === 0) await prisma.skill.createMany({ data: skills });
 
-  // 5. Sertifikat (file PDF materi sudah disalin ke public/materi)
+  // 5. Sertifikat (gambar hasil konversi PDF, sumber PDF tetap di public/materi)
   const certificates = [
     {
-      title: "Peserta PKM-Riset Eksakta pada PIMNAS ke-37",
+      title: "Peserta PKM-Riset Eksakta pada PIMNAS ke-37 Tahun 2024",
       issuer: "Balai Pengembangan Talenta Indonesia - Pusat Prestasi Nasional, Kemdikbudristek",
       issueDate: new Date("2024-10-18"),
-      fileUrl: "/materi/sertifikat-pimnas-2024.pdf",
+      fileUrl: "/materi/img/sertifikat-pimnas-2024.png",
       displayOrder: 1,
     },
     {
-      title: "Pendanaan PKM-RE: Inovasi Beton Ramah Lingkungan (Limbah Kaca & Tongkol Jagung)",
-      issuer: "Kemdikbudristek RI",
-      issueDate: new Date("2024-06-01"),
-      fileUrl: "/materi/sertifikat-pkmre-pendanaan.pdf",
+      title:
+        "Pendanaan PKM-RE: Inovasi Beton Ramah Lingkungan (Limbah Kaca & Tongkol Jagung)",
+      issuer: "Direktorat Pembelajaran dan Kemahasiswaan, Kemdikbudristek",
+      issueDate: new Date("2024-08-19"),
+      fileUrl: "/materi/img/sertifikat-pkmre-pendanaan.png",
       displayOrder: 2,
     },
     {
-      title: "Sertifikat PSIG 2023 (judul detail mohon dikonfirmasi ulang di admin)",
-      issuer: "Panitia PSIG",
-      issueDate: new Date("2023-01-01"),
-      fileUrl: "/materi/sertifikat-psig-2023.pdf",
+      title: "Peserta Praktikum Pemetaan dan Sistem Informasi Geografis",
+      issuer: "Jurusan Teknik Sipil Fakultas Teknik Universitas Mataram",
+      issueDate: new Date("2023-11-02"),
+      fileUrl: "/materi/img/sertifikat-psig-2023.png",
       displayOrder: 3,
     },
     {
-      title: "Sertifikat PSIG 2024 (judul detail mohon dikonfirmasi ulang di admin)",
-      issuer: "Panitia PSIG",
-      issueDate: new Date("2024-01-01"),
-      fileUrl: "/materi/sertifikat-psig-2024.pdf",
+      title: "Asisten Praktikum Pemetaan dan Sistem Informasi Geografis",
+      issuer: "Jurusan Teknik Sipil Fakultas Teknik Universitas Mataram",
+      issueDate: new Date("2024-12-30"),
+      fileUrl: "/materi/img/sertifikat-psig-2024.png",
       displayOrder: 4,
     },
     {
-      title: "Sertifikat PSIG 2025 (judul detail mohon dikonfirmasi ulang di admin)",
-      issuer: "Panitia PSIG",
-      issueDate: new Date("2025-01-01"),
-      fileUrl: "/materi/sertifikat-psig-2025.pdf",
+      title: "Asisten Praktikum Pemetaan dan GIS",
+      issuer: "Jurusan Teknik Sipil Fakultas Teknik Universitas Mataram",
+      issueDate: new Date("2025-11-18"),
+      fileUrl: "/materi/img/sertifikat-psig-2025.png",
       displayOrder: 5,
     },
   ];
