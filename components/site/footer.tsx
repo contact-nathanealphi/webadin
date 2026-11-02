@@ -1,0 +1,37 @@
+// Footer bergaya title block lembar gambar kerja: kotak-kotak Nama, Disiplin,
+// Tahun, Skala, No. Lembar. Bidang plum gelap.
+
+export default function Footer({ nama }: { nama: string }) {
+  const cells: Array<[string, string]> = [
+    ["Nama", nama],
+    ["Disiplin", "Teknik Sipil"],
+    ["Tahun", String(new Date().getFullYear())],
+    ["Skala", "1:1"],
+    ["Lembar", "04/04"],
+  ];
+
+  return (
+    <footer className="blueprint-grid border-t-2 border-[var(--ink)] text-white" style={{ background: "var(--ink)" }}>
+      <div className="mx-auto max-w-6xl px-5 py-10 md:px-8">
+        <div className="grid grid-cols-2 border-2 border-[var(--surface-strong)]/40 sm:grid-cols-5">
+          {cells.map(([label, value], i) => (
+            <div
+              key={label}
+              className={`px-4 py-3 ${i !== cells.length - 1 ? "sm:border-r" : ""} ${
+                i % 2 === 0 ? "border-r" : ""
+              } border-b border-[var(--surface-strong)]/30 last:border-b-0 sm:border-b-0`}
+            >
+              <p className="font-data text-[10px] uppercase tracking-[0.2em] text-[var(--surface-strong)]/60">
+                {label}
+              </p>
+              <p className="mt-1 truncate text-sm font-semibold text-[var(--surface-strong)]">{value}</p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-6 font-data text-xs uppercase tracking-wide text-[var(--surface-strong)]/50">
+          Portofolio Teknik Sipil &copy; {new Date().getFullYear()}
+        </p>
+      </div>
+    </footer>
+  );
+}

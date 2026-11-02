@@ -1,0 +1,198 @@
+"use client";
+// Navbar: transparan dengan teks putih di atas hero gelap, berubah putih solid
+// + blur setelah scroll 80px. Progress scroll pink, scroll-spy garis bawah,
+// drawer mobile di-render lewat portal agar tidak terklip oleh backdrop-blur header.
+
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+} from "framer-motion";
+import { Menu, X } from "lucide-react";
+import { EASE } from "@/lib/motion";
+
+const LINKS = [
+  { id: "proyek", label: "Proyek" },
+  { id: "keahlian", label: "Keahlian" },
+  { id: "sertifikat", label: "Sertifikat" },
+  { id: "kontak", label: "Kontak" },
+];
+
+export default function Navbar({ nama, waUrl }: { nama: string; waUrl: string }) {
+  const [active, setActive] = useState("proyek");
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  // Portal hanya di client; server render tanpa drawer (tetap konsisten saat hydration)
+  const [mounted] = useState(() => typeof document !== "undefined");
+  const reduce = useReducedMotion();
+
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 });
+
+  // Scroll-spy: tandai section yang sedang terlihat
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
+      },
+      { rootMargin: "-40% 0px -55% 0px" },
+    );
+    for (const l of LINKS) {
+      const el = document.getElementById(l.id);
+      if (el) observer.observe(el);
+    }
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 80);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const solid = scrolled || open;
+
+  return (
+    <header
+      className={`fixed inset-x-0 top-0 z-40 transition-[background-color,box-shadow,border-color,padding] duration-300 ${
+        solid
+          ? "border-b border-[var(--surface-strong)] bg-white/90 py-1 backdrop-blur-md"
+          : "border-b border-transparent bg-transparent py-2"
+      }`}
+    >
+      {/* Progress bar scroll - pink setipis garis dimensi */}
+      <motion.div
+        aria-hidden
+        style={{ scaleX: progress }}
+        className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-[var(--accent)]"
+      />
+
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-5 py-2 md:px-8">
+        <a
+          href="#"
+          className={`font-display text-lg font-bold tracking-tight transition-colors ${
+            solid ? "text-[var(--ink)]" : "text-white"
+          }`}
+        >
+          {nama}
+        </a>
+
+        <nav className="hidden items-center gap-6 text-sm font-semibold sm:flex" aria-label="Navigasi bagian">
+          {LINKS.map((l) => (
+            <a
+              key={l.id}
+              href={`#${l.id}`}
+              aria-current={active === l.id ? "true" : undefined}
+              className={`relative py-1 transition-colors ${
+                solid
+                  ? active === l.id
+                    ? "text-[var(--ink)]"
+                    : "text-[var(--ink-soft)] hover:text-[var(--ink)]"
+                  : active === l.id
+                    ? "text-white"
+                    : "text-white/70 hover:text-white"
+              }`}
+            >
+              {l.label}
+              {active === l.id && (
+                <motion.span
+                  layoutId="nav-underline"
+                  className="absolute inset-x-0 -bottom-0.5 h-[2px] bg-[var(--accent)]"
+                  transition={{ duration: 0.3, ease: EASE }}
+                />
+              )}
+            </a>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <a
+            href={waUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden rounded-[2px] bg-[var(--accent)] px-4 py-2 text-sm font-bold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-pressed)] sm:block"
+          >
+            WhatsApp
+          </a>
+          <button
+            onClick={() => setOpen(true)}
+            aria-label="Buka menu"
+            aria-expanded={open}
+            className={`border p-2 transition-colors sm:hidden ${
+              solid
+                ? "border-[var(--surface-strong)] text-[var(--ink)]"
+                : "border-white/40 text-white"
+            }`}
+          >
+            <Menu size={18} />
+          </button>
+        </div>
+      </div>
+
+      {/* Drawer mobile - portal ke body agar tidak terklip containing block header */}
+      {mounted &&
+        createPortal(
+          <AnimatePresence>
+            {open && (
+              <>
+                <motion.div
+                  key="backdrop"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.25 }}
+                  className="fixed inset-0 z-40 bg-[var(--ink)]/50 sm:hidden"
+                  onClick={() => setOpen(false)}
+                />
+                <motion.aside
+                  key="drawer"
+                  initial={{ x: "100%" }}
+                  animate={{ x: 0 }}
+                  exit={{ x: "100%" }}
+                  transition={{ duration: reduce ? 0.01 : 0.4, ease: EASE }}
+                  className="fixed inset-y-0 right-0 z-50 flex w-72 flex-col border-l-2 border-[var(--surface-strong)] bg-white p-6 sm:hidden"
+                  aria-label="Menu navigasi"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-data text-xs uppercase tracking-wide text-[var(--ink-soft)]">Navigasi</span>
+                    <button onClick={() => setOpen(false)} aria-label="Tutup menu" className="p-1.5 hover:text-[var(--accent)]">
+                      <X size={20} />
+                    </button>
+                  </div>
+                  <nav className="mt-6 flex flex-col gap-1 text-base font-semibold">
+                    {LINKS.map((l, i) => (
+                      <motion.a
+                        key={l.id}
+                        href={`#${l.id}`}
+                        onClick={() => setOpen(false)}
+                        initial={{ opacity: 0, x: 24 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.35, ease: EASE, delay: 0.08 + i * 0.06 }}
+                        className="border-b border-[var(--surface)] px-1 py-3 text-[var(--ink)] hover:text-[var(--accent)]"
+                      >
+                        {l.label}
+                      </motion.a>
+                    ))}
+                  </nav>
+                  <a
+                    href={waUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-auto rounded-[2px] bg-[var(--accent)] px-4 py-3 text-center text-sm font-bold text-[var(--on-accent)] hover:bg-[var(--accent-pressed)]"
+                  >
+                    Chat via WhatsApp
+                  </a>
+                </motion.aside>
+              </>
+            )}
+          </AnimatePresence>,
+          document.body,
+        )}
+    </header>
+  );
+}

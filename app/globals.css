@@ -1,16 +1,21 @@
 @import "tailwindcss";
 
-/* Token global: ground putih + aksen pink jenuh (cerah, bukan pastel pudar).
+/* Token global tema "Blueprint & Sipil": pink dusty rose sebagai identitas,
+   plum/navy sebagai bidang gelap, kuning safety sebagai aksen <=5%.
    Dipakai oleh frontend publik; admin memakai utilities Tailwind + token ini. */
 :root {
-  --ground: #ffffff;
-  --surface: #fff0f5; /* step nada pink paling terang, untuk bidang selisih */
-  --surface-strong: #ffdcec; /* bidang pink penuh untuk momen besar */
-  --accent: #ff2e88; /* pink jenuh - penanda aksi, maksimal ~5% layar */
-  --accent-pressed: #d6156b;
-  --ink: #2a1220;
-  --ink-soft: #7a4a63;
-  --on-accent: #2a1220; /* teks di atas pink: plum gelap, kontras aman */
+  --ground: #ffffff; /* putih kertas gambar */
+  --paper: #faf7f9; /* putih kertas hangat */
+  --surface: #fff4f8; /* section berselang: pink paling muda */
+  --surface-strong: #ffe4ef; /* background kartu / hatching pink muda */
+  --accent: #e5487f; /* dusty rose - CTA, link, garis dimensi utama */
+  --accent-pressed: #d6125f; /* pink gelap - hover/pressed, teks kecil di atas pink */
+  --ink: #2a0f1f; /* plum/aubergine - teks utama, hero gelap, footer */
+  --ink-soft: #8c7a85; /* abu beton hangat - teks sekunder, border */
+  --on-accent: #ffffff; /* teks besar/bold di atas dusty rose (AA large text) */
+
+  --navy: #14213d; /* navy blueprint - pendamping panel gelap & SVG struktur */
+  --safety: #ffc400; /* kuning safety - titik joint, badge, angka penting (maks 5%) */
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -20,12 +25,15 @@
 
 @theme inline {
   --color-ground: var(--ground);
+  --color-paper: var(--paper);
   --color-surface: var(--surface);
   --color-surface-strong: var(--surface-strong);
   --color-accent: var(--accent);
   --color-accent-pressed: var(--accent-pressed);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
+  --color-navy: var(--navy);
+  --color-safety: var(--safety);
   --font-display: var(--font-bricolage);
   --font-body: var(--font-figtree);
   --font-data: var(--font-plex-mono);
@@ -46,12 +54,46 @@ body {
   color: var(--on-accent);
 }
 
-/* Motif kertas gambar: kisi tipis warna surface untuk latar hero */
+/* Kisi blueprint untuk bidang gelap (hero/kontak/footer): garis pink muda semi
+   transparan. Dipasang lewat ::after agar tidak tertimpa shorthand background inline */
+.blueprint-grid { position: relative; }
+.blueprint-grid::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 228, 239, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 228, 239, 0.12) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Kisi halus untuk bidang terang */
 .grid-paper {
   background-image:
-    linear-gradient(var(--surface) 1px, transparent 1px),
-    linear-gradient(90deg, var(--surface) 1px, transparent 1px);
+    linear-gradient(var(--surface-strong) 1px, transparent 1px),
+    linear-gradient(90deg, var(--surface-strong) 1px, transparent 1px);
   background-size: 28px 28px;
+}
+
+/* Pola hatching diagonal 45 derajat ala arsir gambar kerja - pakai pink muda */
+.hatch-pink {
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--surface-strong) 0,
+    var(--surface-strong) 2px,
+    transparent 2px,
+    transparent 10px
+  );
+}
+
+/* Glow pink lembut untuk hover kartu */
+.card-hover {
+  transition: border-color 0.2s var(--ease-out), box-shadow 0.3s var(--ease-out), transform 0.2s var(--ease-out);
+}
+.card-hover:hover {
+  border-color: var(--accent);
+  box-shadow: 0 8px 30px rgba(229, 72, 127, 0.25);
 }
 
 /* Fokus keyboard yang terlihat */

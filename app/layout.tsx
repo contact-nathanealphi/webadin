@@ -23,6 +23,13 @@ export const metadata: Metadata = {
   title: "Sajida Patma Adinda - Portofolio Teknik Sipil",
   description:
     "Sarjana Teknik Sipil Universitas Mataram: pengawasan lapangan, drafter & perencana struktur, manajemen konstruksi.",
+  openGraph: {
+    title: "Sajida Patma Adinda - Portofolio Teknik Sipil",
+    description:
+      "Sarjana Teknik Sipil Universitas Mataram: pengawasan lapangan, drafter & perencana struktur, manajemen konstruksi.",
+    type: "website",
+    locale: "id_ID",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

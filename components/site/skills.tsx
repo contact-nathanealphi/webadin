@@ -1,28 +1,40 @@
 "use client";
-// Batang skill terisi saat pertama kali terlihat; hilang untuk reduced-motion.
-import { useEffect, useRef, useState } from "react";
+// Keahlian gaya "bar pengukuran" gambar teknik: tick marks ala penggaris,
+// terisi scaleX saat masuk viewport, persentase font mono, ikon per kategori.
+
+import { motion, useReducedMotion, type Variants } from "framer-motion";
+import { Building2, Calculator, HardHat, Map, Ruler, Wrench, type LucideIcon } from "lucide-react";
+import { EASE, VIEWPORT } from "@/lib/motion";
 
 export type SkillData = { id: string; name: string; level: number; category: string | null };
 
-export default function Skills({ items }: { items: SkillData[] }) {
-  const ref = useRef<HTMLUListElement>(null);
-  const [shown, setShown] = useState(false);
+// Tebakan ikon wajar dari nama kategori (data bisa diedit dari admin)
+const CATEGORY_ICON: Array<[RegExp, LucideIcon]> = [
+  [/struktur|beton|gempa|design/i, Building2],
+  [/sig|pemetaan|gis|survey/i, Map],
+  [/lapangan|proyek|konstruksi|pengawasan|mk/i, HardHat],
+  [/hitung|rab|estimasi|kalkul/i, Calculator],
+  [/gambar|cad|drafter|autocad|archicad/i, Ruler],
+  [/software|aplikasi|komputer|otodesk/i, Wrench],
+];
 
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setShown(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.25 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
+const container: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.1 } },
+};
+
+const item: Variants = {
+  hidden: { opacity: 0, y: 14 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: EASE } },
+};
+
+function iconFor(cat: string): LucideIcon {
+  for (const [re, icon] of CATEGORY_ICON) if (re.test(cat)) return icon;
+  return Ruler;
+}
+
+export default function Skills({ items }: { items: SkillData[] }) {
+  const reduce = useReducedMotion();
 
   const grouped = items.reduce<Record<string, SkillData[]>>((acc, s) => {
     const key = s.category ?? "Lainnya";
@@ -31,28 +43,57 @@ export default function Skills({ items }: { items: SkillData[] }) {
   }, {});
 
   return (
-    <div className="grid gap-x-12 gap-y-6 md:grid-cols-2">
-      {Object.entries(grouped).map(([cat, skills]) => (
-        <div key={cat}>
-          <h3 className="font-data text-xs font-bold uppercase tracking-wide text-[var(--ink-soft)]">{cat}</h3>
-          <ul ref={Object.keys(grouped)[0] === cat ? ref : undefined} className="mt-3 space-y-4">
-            {skills.map((s) => (
-              <li key={s.id}>
-                <div className="flex items-baseline justify-between gap-4">
-                  <span className="text-[15px] font-medium">{s.name}</span>
-                  <span className="font-data text-xs text-[var(--ink-soft)]">{s.level}%</span>
-                </div>
-                <div className="mt-1.5 h-1.5 overflow-hidden bg-[var(--surface-strong)]">
-                  <div
-                    className="h-full bg-[var(--accent)] transition-[width] duration-700 ease-out motion-reduce:transition-none"
-                    style={{ width: shown ? `${s.level}%` : "0%" }}
-                  />
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
+    <div className="grid gap-4 md:grid-cols-2">
+      {Object.entries(grouped).map(([cat, skills]) => {
+        const Icon = iconFor(cat);
+        return (
+          <motion.section
+            key={cat}
+            variants={container}
+            initial="hidden"
+            whileInView="visible"
+            viewport={VIEWPORT}
+            className="border-2 border-[var(--surface-strong)] bg-white"
+          >
+            {/* header ala tabel gambar: garis tebal + label mono + ikon */}
+            <header className="flex items-center justify-between gap-3 border-b-2 border-[var(--ink)] px-4 py-2.5">
+              <span className="font-data text-xs font-bold uppercase tracking-[0.15em] text-[var(--ink)]">
+                {cat}
+              </span>
+              <Icon size={16} className="text-[var(--accent)]" aria-hidden />
+            </header>
+            <ul className="space-y-4 px-4 py-4">
+              {skills.map((s) => (
+                <motion.li key={s.id} variants={item}>
+                  <div className="flex items-baseline justify-between gap-4">
+                    <span className="text-[15px] font-medium">{s.name}</span>
+                    <span className="font-data text-xs text-[var(--ink-soft)]">{s.level}%</span>
+                  </div>
+                  {/* bar pengukuran: track + tick tiap 25% + isi scaleX */}
+                  <div className="relative mt-2 h-2.5 border border-[var(--surface-strong)] bg-[var(--surface)]">
+                    <motion.div
+                      className="h-full origin-left bg-[var(--accent)]"
+                      initial={reduce ? false : { scaleX: 0 }}
+                      whileInView={{ scaleX: s.level / 100 }}
+                      viewport={VIEWPORT}
+                      transition={{ duration: 1.1, ease: EASE }}
+                      style={{ width: `${s.level}%` }}
+                    />
+                    {[25, 50, 75].map((t) => (
+                      <span
+                        key={t}
+                        aria-hidden
+                        className="absolute top-0 h-full w-px bg-[var(--ground)]/70"
+                        style={{ left: `${t}%` }}
+                      />
+                    ))}
+                  </div>
+                </motion.li>
+              ))}
+            </ul>
+          </motion.section>
+        );
+      })}
     </div>
   );
 }
