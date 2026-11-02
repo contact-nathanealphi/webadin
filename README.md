@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Webadin - Portofolio Sajida Patma Adinda
 
-## Getting Started
+Backend + CMS admin panel + frontend publik untuk website portofolio mahasiswa Teknik Sipil.
 
-First, run the development server:
+**Stack:** Next.js 16 (App Router) - Prisma + PostgreSQL - JWT cookie (1 admin) - Tailwind CSS v4 - Zod - Resend (notifikasi email) - upload lokal/Supabase Storage.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Struktur penting
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Lokasi | Isi |
+|---|---|
+| `prisma/schema.prisma` | 7 model: Profile, Project, Skill, Testimonial, Certificate, ContactMessage, AdminUser |
+| `prisma/seed.ts` | Seed data nyata (profil, 6 proyek, 10 keahlian, 5 sertifikat) |
+| `app/api/` | Route publik (`/api/profile`, `/api/projects`, dst.) + admin (`/api/admin/*`) + auth |
+| `app/admin/` | Panel admin: login, dashboard, profile, projects, skills, testimonials, certificates, messages |
+| `app/page.tsx` | Frontend publik (tema putih + pink cerah) |
+| `proxy.ts` | Proteksi `/admin/*` dan `/api/admin/*` (redirect/401 jika belum login) |
+| `lib/` | prisma client, session JWT, validasi Zod, upload, email, helper HTTP |
+| `public/materi/` | PDF sertifikat, CV, dan gambar villa |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Setup
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. **Install dependency**
 
-## Learn More
+   ```bash
+   npm install
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+2. **Konfigurasi environment**
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   ```bash
+   cp .env.example .env
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+   Wajib diisi:
+   - `DATABASE_URL` - connection string PostgreSQL (Supabase/Neon/self-hosted)
+   - `JWT_SECRET` - string acak panjang, mis. `openssl rand -hex 32`
+   - `ADMIN_EMAIL` dan `ADMIN_PASSWORD` - kredensial login admin (dipakai seed)
 
-## Deploy on Vercel
+   Opsional (tanpa ini aplikasi tetap jalan):
+   - `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` - notifikasi email form kontak (tanpa key, pesan tetap masuk ke database)
+   - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET` - upload ke Supabase Storage (tanpa ini file tersimpan di `public/uploads/`)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+3. **Buat tabel database + isi data awal**
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+   ```bash
+   npm run db:push    # alternatif: npm run db:migrate
+   npm run db:seed
+   ```
+
+4. **Jalankan dev server**
+
+   ```bash
+   npm run dev
+   ```
+
+   - Frontend publik: http://localhost:3000
+   - Admin panel: http://localhost:3000/admin (login pakai `ADMIN_EMAIL` / `ADMIN_PASSWORD`)
+   - Prisma Studio: `npm run db:studio`
+
+## Catatan
+
+- Semua response API memakai format `{ success, data, error }`.
+- Upload dibatasi image (jpg/png/webp/gif) dan PDF, maksimal 5 MB.
+- Testimoni dari seed berstatus draft (tidak tampil) - ganti dengan testimoni asli lewat admin.
+- Judul sertifikat PSIG di seed masih perlu dikonfirmasi ulang lewat menu Sertifikat di admin.
