@@ -13,15 +13,30 @@ import {
   useScroll,
   useSpring,
 } from "framer-motion";
-import { Menu, MessageCircle, X } from "lucide-react";
+import { Loader2, Menu, MessageCircle, X } from "lucide-react";
 import { EASE, SPRING_SNAPPY } from "@/lib/motion";
+import { useLanguage } from "@/components/site/language-provider";
 
-const LINKS = [
-  { id: "proyek", label: "Proyek" },
-  { id: "keahlian", label: "Keahlian" },
-  { id: "sertifikat", label: "Sertifikat" },
-  { id: "kontak", label: "Kontak" },
-];
+function FlagId() {
+  return (
+    <svg aria-hidden viewBox="0 0 18 12" className="h-3 w-4 shrink-0 rounded-[1px] border border-black/15">
+      <rect width="18" height="6" fill="#E11D48" />
+      <rect y="6" width="18" height="6" fill="#FFFFFF" />
+    </svg>
+  );
+}
+
+function FlagEn() {
+  return (
+    <svg aria-hidden viewBox="0 0 18 12" className="h-3 w-4 shrink-0 rounded-[1px] border border-black/15">
+      <rect width="18" height="12" fill="#012169" />
+      <path d="M0 0L18 12M18 0L0 12" stroke="#FFFFFF" strokeWidth="2.2" />
+      <path d="M0 0L18 12M18 0L0 12" stroke="#C8102E" strokeWidth="1.1" />
+      <path d="M9 0V12M0 6H18" stroke="#FFFFFF" strokeWidth="3.4" />
+      <path d="M9 0V12M0 6H18" stroke="#C8102E" strokeWidth="1.9" />
+    </svg>
+  );
+}
 
 const emptySubscribe = () => () => {};
 
@@ -33,6 +48,14 @@ export default function Navbar({ nama, waUrl }: { nama: string; waUrl: string })
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const reduce = useReducedMotion();
   const router = useRouter();
+  const { lang, setLang, translating, t } = useLanguage();
+
+  const links = [
+    { id: "proyek", label: t.nav.projects },
+    { id: "keahlian", label: t.nav.skills },
+    { id: "sertifikat", label: t.nav.certificates },
+    { id: "kontak", label: t.nav.contact },
+  ];
 
   // Gerbang tersembunyi admin: 5 klik logo dalam jendela 2 detik. Pakai ref agar
   // tidak memicu re-render dan tidak ada jejak visual apa pun di DOM.
@@ -65,10 +88,12 @@ export default function Navbar({ nama, waUrl }: { nama: string; waUrl: string })
       frame = 0;
       setScrolled(window.scrollY > 80);
 
-      const existing = LINKS.map((l) => ({
-        id: l.id,
-        el: document.getElementById(l.id),
-      })).filter((item): item is { id: string; el: HTMLElement } => item.el !== null);
+      const existing = [
+        { id: "proyek", el: document.getElementById("proyek") },
+        { id: "keahlian", el: document.getElementById("keahlian") },
+        { id: "sertifikat", el: document.getElementById("sertifikat") },
+        { id: "kontak", el: document.getElementById("kontak") },
+      ].filter((item): item is { id: string; el: HTMLElement } => item.el !== null);
 
       if (existing.length === 0) return;
 
@@ -154,7 +179,7 @@ export default function Navbar({ nama, waUrl }: { nama: string; waUrl: string })
         </a>
 
         <nav className="hidden items-center gap-6 text-sm font-semibold sm:flex" aria-label="Navigasi bagian">
-          {LINKS.map((l) => (
+          {links.map((l) => (
             <a
               key={l.id}
               href={`#${l.id}`}
@@ -182,26 +207,74 @@ export default function Navbar({ nama, waUrl }: { nama: string; waUrl: string })
           ))}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          {/* Switcher bahasa ID / EN dengan bendera SVG */}
+          <div
+            role="group"
+            aria-label={t.nav.switchLangLabel}
+            className={`inline-flex items-center rounded-[2px] border p-0.5 font-data text-[10px] font-bold tracking-wider transition-colors ${
+              solid
+                ? "border-[var(--surface-strong)] bg-[var(--surface)]/80 text-[var(--ink)]"
+                : "border-white/25 bg-[var(--ink)]/55 text-white"
+            }`}
+          >
+            <button
+              type="button"
+              onClick={() => setLang("id")}
+              aria-pressed={lang === "id"}
+              data-cursor="ID"
+              className={`inline-flex items-center gap-1 rounded-[1px] px-1.5 py-1 transition-colors ${
+                lang === "id"
+                  ? "bg-[var(--accent)] text-white"
+                  : solid
+                    ? "text-[var(--ink-soft)] hover:text-[var(--ink)]"
+                    : "text-white/70 hover:text-white"
+              }`}
+            >
+              <FlagId />
+              <span>ID</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setLang("en")}
+              aria-pressed={lang === "en"}
+              data-cursor="EN"
+              className={`inline-flex items-center gap-1 rounded-[1px] px-1.5 py-1 transition-colors ${
+                lang === "en"
+                  ? "bg-[var(--accent)] text-white"
+                  : solid
+                    ? "text-[var(--ink-soft)] hover:text-[var(--ink)]"
+                    : "text-white/70 hover:text-white"
+              }`}
+            >
+              {translating ? (
+                <Loader2 size={11} className="animate-spin" aria-hidden />
+              ) : (
+                <FlagEn />
+              )}
+              <span>EN</span>
+            </button>
+          </div>
+
           <a
             href={waUrl}
             target="_blank"
             rel="noopener noreferrer"
             data-cursor="CHAT"
-            aria-label="Hubungi Sajida lewat WhatsApp"
-            className={`flex items-center gap-1.5 rounded-[2px] px-3 py-2 text-xs font-bold transition-colors duration-200 sm:px-4 sm:text-sm ${
+            aria-label={t.nav.ctaDesktop}
+            className={`flex items-center gap-1.5 rounded-[2px] px-2.5 py-2 text-xs font-bold transition-colors duration-200 sm:px-4 sm:text-sm ${
               solid
                 ? "bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent-pressed)]"
                 : "border border-[var(--accent)] text-white hover:bg-[var(--accent)] hover:text-[var(--on-accent)]"
             }`}
           >
             <MessageCircle size={15} aria-hidden />
-            <span className="hidden sm:inline">Hubungi Saya</span>
-            <span className="sm:hidden">Hubungi</span>
+            <span className="hidden sm:inline">{t.nav.ctaDesktop}</span>
+            <span className="sm:hidden">{t.nav.ctaMobile}</span>
           </a>
           <button
             onClick={() => setOpen(true)}
-            aria-label="Buka menu"
+            aria-label={t.nav.openMenu}
             aria-expanded={open}
             className={`border p-2 transition-colors sm:hidden ${
               solid
@@ -244,14 +317,14 @@ export default function Navbar({ nama, waUrl }: { nama: string; waUrl: string })
                     </span>
                     <button
                       onClick={() => setOpen(false)}
-                      aria-label="Tutup menu"
+                      aria-label={t.nav.closeMenu}
                       className="p-1.5 text-[var(--ink)] transition-colors hover:text-[var(--accent)]"
                     >
                       <X size={20} />
                     </button>
                   </div>
                   <nav className="mt-4 flex flex-col gap-1 text-base font-semibold">
-                    {LINKS.map((l, i) => {
+                    {links.map((l, i) => {
                       const isActive = active === l.id;
                       return (
                         <motion.a
@@ -282,11 +355,11 @@ export default function Navbar({ nama, waUrl }: { nama: string; waUrl: string })
                     href={waUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="Hubungi Sajida lewat WhatsApp"
+                    aria-label={t.nav.ctaDesktop}
                     className="mt-auto flex items-center justify-center gap-2 rounded-[2px] bg-[var(--accent)] px-4 py-3 text-center text-sm font-bold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-pressed)]"
                   >
                     <MessageCircle size={16} aria-hidden />
-                    Hubungi Saya
+                    {t.nav.ctaDesktop}
                   </a>
                 </motion.aside>
               </>

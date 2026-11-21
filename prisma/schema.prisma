@@ -29,6 +29,7 @@ model Profile {
   phone             String
   linkedinUrl       String?
   cvFileUrl         String?
+  cvFileUrlEn       String?
   ipk               Float?
   whatsappUrl       String?
   totalProjects     Int     @default(0)

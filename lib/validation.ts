@@ -22,6 +22,7 @@ export const profileSchema = z.object({
   phone: z.string().min(6).max(20),
   linkedinUrl: z.string().url().nullable().optional(),
   cvFileUrl: z.string().url().or(z.string().startsWith("/")).nullable().optional(),
+  cvFileUrlEn: z.string().url().or(z.string().startsWith("/")).nullable().optional(),
   ipk: z.number().min(0).max(4).nullable().optional(),
   whatsappUrl: z.string().url().nullable().optional(),
 });

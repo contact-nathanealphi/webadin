@@ -21,6 +21,7 @@ type Profile = {
   phone: string;
   linkedinUrl: string | null;
   cvFileUrl: string | null;
+  cvFileUrlEn: string | null;
   ipk: number | null;
   whatsappUrl: string | null;
 };
@@ -34,6 +35,7 @@ const empty: Profile = {
   phone: "",
   linkedinUrl: null,
   cvFileUrl: null,
+  cvFileUrlEn: null,
   ipk: null,
   whatsappUrl: null,
 };
@@ -148,11 +150,20 @@ export default function ProfilePage() {
             accept="image/*"
           />
           <UploadField
-            label="File CV (PDF)"
+            label="File CV — Bahasa Indonesia (PDF)"
             value={form.cvFileUrl}
             onChange={(url) => set("cvFileUrl", url)}
             accept="application/pdf"
           />
+          <UploadField
+            label="File CV — English (PDF, opsional)"
+            value={form.cvFileUrlEn}
+            onChange={(url) => set("cvFileUrlEn", url)}
+            accept="application/pdf"
+          />
+          <p className="text-xs text-neutral-500">
+            Otomatis dipakai saat pengunjung memilih bahasa EN. Jika kosong, tombol Unduh CV tetap memakai file CV Bahasa Indonesia.
+          </p>
 
           <StatusLine error={error} notice={notice} />
 

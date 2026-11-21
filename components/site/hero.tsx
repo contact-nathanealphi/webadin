@@ -21,6 +21,7 @@ import { ArrowDown, Download } from "lucide-react";
 import BlueprintBackground from "@/components/site/blueprint-structure";
 import type { BimMode } from "@/components/site/structure-3d";
 import { EASE } from "@/lib/motion";
+import { useLanguage } from "@/components/site/language-provider";
 
 // Semua field opsional: halaman tetap tampil walau baris profil belum ada
 export type HeroProfile = {
@@ -29,6 +30,7 @@ export type HeroProfile = {
   bio?: string | null;
   photoUrl?: string | null;
   cvFileUrl?: string | null;
+  cvFileUrlEn?: string | null;
   ipk?: number | null;
 };
 
@@ -110,10 +112,12 @@ export default function Hero({
   }
 
   const nama = profile.name ?? "Sajida Patma Adinda";
+  const { lang, t, tDyn } = useLanguage();
+  const activeCvUrl = lang === "en" && profile.cvFileUrlEn ? profile.cvFileUrlEn : profile.cvFileUrl;
   const stats: Array<{ label: string; value: number; decimals?: number }> = [
-    { label: "IPK", value: profile.ipk ?? 0, decimals: 2 },
-    { label: "Proyek", value: projectCount },
-    { label: "Sertifikat", value: certCount },
+    { label: t.hero.statsGpa, value: profile.ipk ?? 0, decimals: 2 },
+    { label: t.hero.statsProjects, value: projectCount },
+    { label: t.hero.statsCerts, value: certCount },
   ];
 
   return (
@@ -228,7 +232,7 @@ export default function Hero({
                   aria-hidden
                   className="inline-block h-2 w-2 rounded-full bg-[var(--accent)] animate-[blink_2s_ease-in-out_infinite] motion-reduce:animate-none"
                 />
-                Siap Berkontribusi & Terbuka untuk Kerja Sama
+                {t.hero.available}
               </motion.p>
             </div>
             <div className="mt-4 overflow-hidden pb-1.5">
@@ -242,13 +246,16 @@ export default function Hero({
             </div>
             <div className="mt-3 overflow-hidden pb-0.5">
               <motion.p variants={mask} className="text-lg font-semibold text-[var(--accent)] md:text-xl">
-                {profile.tagline ??
-                  "Perencana Struktur, Drafter & Pengawas Lapangan"}
+                {tDyn(
+                  profile.tagline ?? "Perencana Struktur, Drafter & Pengawas Lapangan",
+                )}
               </motion.p>
             </div>
             <motion.p variants={rise} className="mt-6 max-w-[60ch] text-sm leading-7 text-white/75">
-              {profile.bio ??
-                "Setiap proyek yang baik dimulai dari perencanaan yang matang dan pengawasan yang konsisten. Saya Sajida, lulusan Teknik Sipil Universitas Mataram (IPK 3,65): teliti di gambar, disiplin di lapangan, rapi di laporan. Terbiasa memegang beberapa proyek paralel dan menjaga mutu tetap terkendali. Terbuka untuk posisi penuh waktu maupun kolaborasi proyek, mari berdiskusi."}
+              {tDyn(
+                profile.bio ??
+                  "Setiap proyek yang baik dimulai dari perencanaan yang matang dan pengawasan yang konsisten. Saya Sajida, lulusan Teknik Sipil Universitas Mataram (IPK 3,65): teliti di gambar, disiplin di lapangan, rapi di laporan. Terbiasa memegang beberapa proyek paralel dan menjaga mutu tetap terkendali. Terbuka untuk posisi penuh waktu maupun kolaborasi proyek, mari berdiskusi.",
+              )}
             </motion.p>
             <motion.div
               variants={rise}
@@ -261,12 +268,12 @@ export default function Hero({
                 whileTap={reduce ? undefined : { scale: 0.98 }}
                 className="group inline-flex items-center gap-2 rounded-[2px] bg-[var(--accent)] px-6 py-3 text-[15px] font-bold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-pressed)]"
               >
-                <span>Lihat Proyek</span>
+                <span>{t.hero.viewProjects}</span>
                 <ArrowDown size={16} aria-hidden className="transition-transform duration-200 group-hover:translate-y-0.5" />
               </motion.a>
-              {profile.cvFileUrl && (
+              {activeCvUrl && (
                 <motion.a
-                  href={profile.cvFileUrl}
+                  href={activeCvUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   data-cursor="UNDUH"
@@ -275,7 +282,7 @@ export default function Hero({
                   className="inline-flex items-center gap-2 rounded-[2px] border border-white/50 px-6 py-3 text-[15px] font-bold text-white transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
                 >
                   <Download size={16} aria-hidden />
-                  <span>Unduh CV</span>
+                  <span>{t.hero.downloadCv}</span>
                 </motion.a>
               )}
             </motion.div>
@@ -295,12 +302,12 @@ export default function Hero({
                 transition={{ duration: 0.72, ease: EASE, delay: 0.3 }}
                 className="group relative z-10 bg-[var(--ink)]/30"
               >
-                {/* 4 corner marks CAD dalam bingkai */}
-                <span aria-hidden className="pointer-events-none absolute left-1 top-1 z-20 h-5 w-5 border-l-2 border-t-2 border-[var(--accent)]" />
-                <span aria-hidden className="pointer-events-none absolute right-1 top-1 z-20 h-4 w-4 border-r-2 border-t-2 border-white/30 transition-colors duration-300 group-hover:border-[var(--accent)]" />
-                <span aria-hidden className="pointer-events-none absolute bottom-1 left-1 z-20 h-4 w-4 border-b-2 border-l-2 border-white/30 transition-colors duration-300 group-hover:border-[var(--accent)]" />
-                <span aria-hidden className="pointer-events-none absolute bottom-1 right-1 z-20 h-5 w-5 border-b-2 border-r-2 border-[var(--accent)]" />
                 <div className="relative aspect-[3/4] w-full overflow-hidden border border-[var(--accent)]/60">
+                  {/* 4 corner marks CAD di dalam bingkai foto */}
+                  <span aria-hidden className="pointer-events-none absolute left-1.5 top-1.5 z-20 h-5 w-5 border-l-2 border-t-2 border-[var(--accent)]" />
+                  <span aria-hidden className="pointer-events-none absolute right-1.5 top-1.5 z-20 h-4 w-4 border-r-2 border-t-2 border-white/40 transition-colors duration-300 group-hover:border-[var(--accent)]" />
+                  <span aria-hidden className="pointer-events-none absolute bottom-1.5 left-1.5 z-20 h-4 w-4 border-b-2 border-l-2 border-white/40 transition-colors duration-300 group-hover:border-[var(--accent)]" />
+                  <span aria-hidden className="pointer-events-none absolute bottom-1.5 right-1.5 z-20 h-5 w-5 border-b-2 border-r-2 border-[var(--accent)]" />
                   <Image
                     src={profile.photoUrl}
                     alt={`Foto ${nama}`}
@@ -311,9 +318,9 @@ export default function Hero({
                     preload
                   />
                 </div>
-                <figcaption className="flex items-baseline justify-between gap-3 px-1 pt-2 font-data text-[10px] uppercase tracking-[0.2em] text-white/60">
+                <figcaption className="flex items-baseline justify-between gap-3 px-0.5 pt-2.5 font-data text-[10px] uppercase tracking-[0.2em] text-white/70">
                   <span>{nama}</span>
-                  <span>Skala 1:1</span>
+                  <span className="shrink-0">{t.hero.scale}</span>
                 </figcaption>
               </motion.figure>
             </div>

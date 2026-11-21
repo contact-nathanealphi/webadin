@@ -4,6 +4,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
+import { useLanguage } from "@/components/site/language-provider";
 
 type Stop = {
   id: string;
@@ -15,17 +16,18 @@ export default function ElevationRuler({ hasTestimonials = false }: { hasTestimo
   const reduce = useReducedMotion();
   const [activeId, setActiveId] = useState("");
   const [onDark, setOnDark] = useState(true);
+  const { t } = useLanguage();
 
   const stops = useMemo<Stop[]>(
     () => [
-      { id: "", code: "00", label: "INTRO" },
-      { id: "proyek", code: "01", label: "PROYEK" },
-      { id: "keahlian", code: "02", label: "KEAHLIAN" },
-      ...(hasTestimonials ? [{ id: "testimoni", code: "03", label: "TESTIMONI" }] : []),
-      { id: "sertifikat", code: hasTestimonials ? "04" : "03", label: "SERTIFIKAT" },
-      { id: "kontak", code: hasTestimonials ? "05" : "04", label: "KONTAK" },
+      { id: "", code: "00", label: t.ruler.intro },
+      { id: "proyek", code: "01", label: t.ruler.projects },
+      { id: "keahlian", code: "02", label: t.ruler.skills },
+      ...(hasTestimonials ? [{ id: "testimoni", code: "03", label: t.ruler.testimonials }] : []),
+      { id: "sertifikat", code: hasTestimonials ? "04" : "03", label: t.ruler.certs },
+      { id: "kontak", code: hasTestimonials ? "05" : "04", label: t.ruler.contact },
     ],
-    [hasTestimonials],
+    [hasTestimonials, t.ruler],
   );
 
   const { scrollYProgress } = useScroll();

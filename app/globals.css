@@ -91,6 +91,33 @@ body {
   );
 }
 
+/* Grid kertas milimeter tipis untuk lembar proyek */
+.millimeter-grid {
+  background-image:
+    linear-gradient(rgba(42, 15, 31, 0.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(42, 15, 31, 0.032) 1px, transparent 1px),
+    linear-gradient(rgba(229, 72, 127, 0.065) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(229, 72, 127, 0.065) 1px, transparent 1px);
+  background-size: 16px 16px, 16px 16px, 64px 64px, 64px 64px;
+}
+
+/* Matriks titik datum untuk panel spesifikasi & footer pengesahan */
+.datum-dots {
+  background-image: radial-gradient(rgba(42, 15, 31, 0.09) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+/* Arsiran diagonal halus untuk trek bar pengukuran keahlian */
+.hatch-subtle {
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(42, 15, 31, 0.06) 0,
+    rgba(42, 15, 31, 0.06) 1.5px,
+    transparent 1.5px,
+    transparent 6px
+  );
+}
+
 /* Glow pink lembut untuk hover kartu */
 .card-hover {
   transition:

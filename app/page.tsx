@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import Navbar from "@/components/site/navbar";
@@ -7,11 +6,13 @@ import Projects from "@/components/site/projects";
 import Skills, { type SkillData } from "@/components/site/skills";
 import Certificates from "@/components/site/certificates";
 import ContactPanel from "@/components/site/contact-panel";
+import TestimonialsCarousel from "@/components/site/testimonials-carousel";
 import Footer from "@/components/site/footer";
 import BackToTop from "@/components/site/back-to-top";
 import ElevationRuler from "@/components/site/elevation-ruler";
 import CadCursor from "@/components/site/cad-cursor";
-import SectionHeading from "@/components/site/section-heading";
+import SectionHeading, { type SectionKey } from "@/components/site/section-heading";
+import { LanguageProvider } from "@/components/site/language-provider";
 
 // Halaman ini membaca database saat request, jadi tidak boleh di-prerender
 export const instant = false;
@@ -39,18 +40,36 @@ export default async function Home() {
   const email = profile?.email ?? "sajidafatmaadinda@gmail.com";
   const phone = profile?.phone ?? "0815-4601-5799";
 
+  // Kumpulkan seluruh teks dinamis dari DB agar otomatis ikut terjemah saat user klik EN.
+  const dynamicTexts: string[] = [
+    profile?.tagline ?? "Perencana Struktur, Drafter & Pengawas Lapangan",
+    profile?.bio ??
+      "Setiap proyek yang baik dimulai dari perencanaan yang matang dan pengawasan yang konsisten. Saya Sajida, lulusan Teknik Sipil Universitas Mataram (IPK 3,65): teliti di gambar, disiplin di lapangan, rapi di laporan. Terbiasa memegang beberapa proyek paralel dan menjaga mutu tetap terkendali. Terbuka untuk posisi penuh waktu maupun kolaborasi proyek, mari berdiskusi.",
+    ...projects.flatMap((p) => [p.title, p.shortDescription, p.problem, p.approach, p.challenge, p.result]),
+    ...skills.flatMap((s) => [s.category ?? "Lainnya", s.name]),
+    ...testimonials.flatMap((t) => [t.quote, t.authorRole, t.authorInstitution]),
+    ...certificates.flatMap((c) => [c.title, c.issuer]),
+  ];
+
   return (
-    <div className="min-h-screen">
-      <Navbar nama={nama} waUrl={waUrl} />
+    <LanguageProvider dynamicTexts={dynamicTexts}>
+      <div className="min-h-screen">
+        <Navbar nama={nama} waUrl={waUrl} />
 
-      <main>
-        <Hero
-          profile={profile ?? {}}
-          projectCount={projects.length}
-          certCount={certificates.length}
-        />
+        <main>
+          <Hero
+            profile={profile ?? {}}
+            projectCount={projects.length}
+            certCount={certificates.length}
+          />
 
-        <Section id="proyek" num="01" title="Proyek" note={projects.length ? `${projects.length} studi kasus` : undefined}>
+          <Section
+            id="proyek"
+            num="01"
+            title="Proyek"
+            note={projects.length ? `${projects.length} studi kasus` : undefined}
+            noteCount={projects.length || undefined}
+          >
           {projects.length ? (
             <Projects
               waUrl={waUrl}
@@ -67,7 +86,7 @@ export default async function Home() {
 
         <Section id="keahlian" num="02" title="Keahlian" tone="tinted" note={skills.length ? "tingkat penguasaan" : undefined}>
           {skills.length ? (
-            <Skills items={skills as SkillData[]} />
+            <Skills items={skills as SkillData[]} projectTools={projects.map((p) => p.tools)} />
           ) : (
             <p className="text-[var(--ink-soft)]">Belum ada data keahlian.</p>
           )}
@@ -75,34 +94,7 @@ export default async function Home() {
 
         {testimonials.length > 0 && (
           <Section id="testimoni" num="03" title="Kata Mereka">
-            <div className="grid gap-4 md:grid-cols-2">
-              {testimonials.map((t) => (
-                <figure
-                  key={t.id}
-                  className="card-hover border-2 border-[var(--surface-strong)] bg-white p-6"
-                >
-                  <blockquote className="text-[15px] leading-relaxed">{t.quote}</blockquote>
-                  <figcaption className="mt-4 flex items-center gap-3">
-                    {t.authorPhotoUrl && (
-                      <Image
-                        src={t.authorPhotoUrl}
-                        alt=""
-                        width={40}
-                        height={40}
-                        unoptimized={/^https?:\/\//i.test(t.authorPhotoUrl)}
-                        className="rounded-full object-cover"
-                      />
-                    )}
-                    <span className="text-sm">
-                      <span className="block font-bold">{t.authorName}</span>
-                      <span className="text-[var(--ink-soft)]">
-                        {t.authorRole} - {t.authorInstitution}
-                      </span>
-                    </span>
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
+            <TestimonialsCarousel items={testimonials} />
           </Section>
         )}
 
@@ -112,6 +104,7 @@ export default async function Home() {
           title="Sertifikat"
           tone={testimonials.length > 0 ? "tinted" : "plain"}
           note={certificates.length ? `${certificates.length} dokumen terverifikasi` : undefined}
+          noteCount={certificates.length || undefined}
         >
           {certificates.length ? (
             <Certificates
@@ -137,7 +130,13 @@ export default async function Home() {
           note="respon cepat"
           tone={testimonials.length > 0 ? "plain" : "tinted"}
         >
-          <ContactPanel waUrl={waUrl} phone={phone} email={email} cvUrl={profile?.cvFileUrl ?? null} />
+          <ContactPanel
+            waUrl={waUrl}
+            phone={phone}
+            email={email}
+            cvUrl={profile?.cvFileUrl ?? null}
+            cvUrlEn={profile?.cvFileUrlEn ?? null}
+          />
         </Section>
       </main>
 
@@ -145,7 +144,8 @@ export default async function Home() {
       <ElevationRuler hasTestimonials={testimonials.length > 0} />
       <BackToTop />
       <CadCursor />
-    </div>
+      </div>
+    </LanguageProvider>
   );
 }
 
@@ -154,23 +154,25 @@ function Section({
   num,
   title,
   note,
+  noteCount,
   tone = "plain",
   children,
 }: {
-  id: string;
+  id: SectionKey;
   num: string;
   title: string;
   note?: string;
+  noteCount?: number;
   tone?: "plain" | "tinted";
   children: React.ReactNode;
 }) {
   return (
     <section
       id={id}
-      className={`scroll-mt-28 px-5 py-16 md:px-8 md:py-20 ${tone === "tinted" ? "bg-[var(--surface)]" : ""}`}
+      className={`scroll-mt-28 px-5 py-16 md:py-20 md:pl-8 md:pr-20 lg:pr-24 2xl:pr-8 ${tone === "tinted" ? "bg-[var(--surface)]" : ""}`}
     >
       <div className="mx-auto max-w-6xl">
-        <SectionHeading num={num} title={title} note={note} />
+        <SectionHeading num={num} title={title} note={note} sectionKey={id} noteCount={noteCount} />
         <div className="mt-8">{children}</div>
       </div>
     </section>

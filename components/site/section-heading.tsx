@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import { EASE, VIEWPORT, drawLineX, drawTickY } from "@/lib/motion";
+import { useLanguage } from "@/components/site/language-provider";
 
 const GLYPHS = "0123456789ABCDEF/+";
 
@@ -53,19 +54,38 @@ function CadDecodeText({
   return <span ref={ref}>{reduce ? text : display}</span>;
 }
 
+export type SectionKey = "proyek" | "keahlian" | "testimoni" | "sertifikat" | "kontak";
+
 export default function SectionHeading({
   num,
   title,
   note,
+  sectionKey,
+  noteCount,
   dark = false,
 }: {
   num: string;
   title: string;
   note?: string;
+  sectionKey?: SectionKey;
+  noteCount?: number;
   dark?: boolean;
 }) {
   const reduce = useReducedMotion();
+  const { t } = useLanguage();
   const lineColor = dark ? "var(--surface-strong)" : "var(--ink)";
+
+  const resolvedTitle = sectionKey ? t.sections[sectionKey] : title;
+  let resolvedNote = note;
+  if (sectionKey === "proyek" && noteCount) {
+    resolvedNote = `${noteCount} ${t.sections.caseStudies}`;
+  } else if (sectionKey === "keahlian" && note) {
+    resolvedNote = t.sections.proficiency;
+  } else if (sectionKey === "sertifikat" && noteCount) {
+    resolvedNote = `${noteCount} ${t.sections.verifiedDocs}`;
+  } else if (sectionKey === "kontak" && note) {
+    resolvedNote = t.sections.fastResponse;
+  }
 
   return (
     <motion.div
@@ -88,15 +108,15 @@ export default function SectionHeading({
           <span className="mr-3 font-data text-sm font-medium text-[var(--accent)]">
             <CadDecodeText text={num} reduce={!!reduce} />
           </span>
-          {title}
+          {resolvedTitle}
         </h2>
-        {note && (
+        {resolvedNote && (
           <span
             className={`font-data text-xs ${
               dark ? "text-[var(--surface-strong)]/70" : "text-[var(--ink-soft)]"
             }`}
           >
-            <CadDecodeText text={note} reduce={!!reduce} />
+            <CadDecodeText key={resolvedNote} text={resolvedNote} reduce={!!reduce} />
           </span>
         )}
       </motion.div>

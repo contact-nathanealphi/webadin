@@ -1,5 +1,8 @@
+"use client";
 // Footer bergaya title block lembar gambar kerja: kotak-kotak Nama, Disiplin,
 // Tahun, Skala, No. Lembar. Bidang plum gelap.
+
+import { useLanguage } from "@/components/site/language-provider";
 
 export default function Footer({
   nama,
@@ -8,13 +11,14 @@ export default function Footer({
   nama: string;
   totalSheets?: number;
 }) {
+  const { t } = useLanguage();
   const sheetLabel = `${String(totalSheets).padStart(2, "0")}/${String(totalSheets).padStart(2, "0")}`;
   const cells: Array<[string, string]> = [
-    ["Nama", nama],
-    ["Disiplin", "Teknik Sipil"],
-    ["Tahun", String(new Date().getFullYear())],
-    ["Skala", "1:1"],
-    ["Lembar", sheetLabel],
+    [t.footer.name, nama],
+    [t.footer.discipline, t.footer.disciplineVal],
+    [t.footer.year, String(new Date().getFullYear())],
+    [t.footer.scale, "1:1"],
+    [t.footer.sheet, sheetLabel],
   ];
 
   return (
@@ -36,7 +40,7 @@ export default function Footer({
           ))}
         </div>
         <p className="mt-6 font-data text-xs uppercase tracking-wide text-[var(--surface-strong)]/50">
-          Portofolio Teknik Sipil &copy; {new Date().getFullYear()}
+          {t.footer.copyright} &copy; {new Date().getFullYear()}
         </p>
       </div>
     </footer>
