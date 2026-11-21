@@ -850,7 +850,7 @@ function Scene({ mode, centered }: { mode: BimMode; centered: boolean }) {
   const isMobile = size.width < 640;
   const isTablet = size.width >= 640 && size.width < 1024;
   const xOffset = isMobile ? -0.35 : isTablet ? 0.25 : aspect > 1.2 ? 0.85 : 0;
-  const yOffset = isMobile ? 1.15 : isTablet ? 0.45 : 0;
+  const yOffset = isMobile ? 0.45 : isTablet ? 0.3 : 0;
   const fit = isMobile
     ? THREE.MathUtils.clamp(aspect * 1.32, 0.56, 0.68)
     : isTablet
@@ -860,7 +860,7 @@ function Scene({ mode, centered }: { mode: BimMode; centered: boolean }) {
   useEffect(() => {
     if (isMobile) {
       camera.position.set(7.6, 4.5, 17.2);
-      camera.lookAt(0.25, 2.35, 0);
+      camera.lookAt(0.25, 2.65, 0);
     } else if (isTablet) {
       camera.position.set(8.6, 4.8, 16.5);
       camera.lookAt(0, 3.0, 0);
