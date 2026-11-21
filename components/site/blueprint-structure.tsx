@@ -1,10 +1,10 @@
-// Latar struktur gambar kerja: portal frame 3 bentang x 2 tingkat dengan
-// bracing silang, kolom, balok, dan garis dimensi. Sengaja besar dan tipis:
-// garis putih opacity 0.15-0.25 stroke 1px; kuning safety HANYA titik joint kecil.
-// Animasi "tergambar" stroke-dashoffset via CSS, hormati prefers-reduced-motion.
+// Bingkai struktur gambar kerja 2D mengelilingi penuh Hero dari ujung ke ujung:
+// - Desktop/Laptop (>= 768px): rangka portal melebar kiri-kanan (bracing sayap kiri & kanan + dimensi).
+// - Mobile/HP (< 768px): rangka portal meninggi atas-bawah menyusuri kedua sisi layar.
+// Hormati prefers-reduced-motion; titik joint pink (tanpa kuning).
 
 const DRAW_KEYFRAMES = `
-@keyframes bp-draw { from { stroke-dashoffset: var(--len, 600); } to { stroke-dashoffset: 0; } }
+@keyframes bp-draw { from { stroke-dashoffset: var(--len, 1000); } to { stroke-dashoffset: 0; } }
 @keyframes bp-fade { from { opacity: 0; } to { opacity: var(--o, 1); } }
 @media (prefers-reduced-motion: reduce) {
   .bp-line { animation: none !important; stroke-dashoffset: 0 !important; }
@@ -12,8 +12,8 @@ const DRAW_KEYFRAMES = `
 }
 `;
 
-const W = 0.22; // putih garis utama
-const D = 0.15; // putih samar (bracing, dimensi)
+const W = 0.28; // garis struktur utama
+const D = 0.16; // bracing silang & garis dimensi
 
 function Line({
   d,
@@ -34,6 +34,7 @@ function Line({
       stroke="#fff"
       strokeOpacity={o}
       strokeWidth={1}
+      vectorEffect="non-scaling-stroke"
       style={{
         strokeDasharray: len,
         ["--len" as string]: `${len}`,
@@ -44,65 +45,116 @@ function Line({
 }
 
 export default function BlueprintBackground({ className }: { className?: string }) {
-  // Grid titik kolom: x = 80/280/480/680, y = 60 (atap) / 220 (lantai 1) / 380 (dasar)
-  const xs = [80, 280, 480, 680];
-  const ys = [60, 220, 380];
+  // Desktop/laptop: rangka melebar kiri-kanan mengelilingi ujung ke ujung
+  const dXs = [20, 240, 500, 760, 980];
+  const dJoints = [
+    ...dXs.flatMap((x) => [
+      { x, y: 62 },
+      { x, y: 566 },
+    ]),
+    ...[20, 240, 760, 980].map((x) => ({ x, y: 314 })),
+  ];
+
+  // Mobile/HP: rangka tinggi menyusuri sisi kiri-kanan dari bawah navbar hingga dasar Hero
+  const mXs = [14, 386];
+  const mYs = [54, 238, 422, 606, 790, 978];
 
   return (
-    <svg
-      viewBox="0 0 760 440"
-      className={className}
-      aria-hidden
-      fill="none"
-      preserveAspectRatio="xMidYMid meet"
-    >
+    <div className={className ? `overflow-hidden ${className}` : "relative h-full w-full overflow-hidden"} aria-hidden>
       <style>{DRAW_KEYFRAMES}</style>
 
-      {/* Kolom */}
-      {xs.map((x, i) => (
-        <Line key={`c${x}`} d={`M${x} 380 V60`} len={320} delay={i * 0.12} />
-      ))}
+      {/* Desktop & Laptop (>= 768px): keliling melebar kanan-kiri */}
+      <div className="pointer-events-none absolute inset-0 hidden md:block">
+        <svg viewBox="0 0 1000 600" preserveAspectRatio="none" className="h-full w-full" fill="none">
+          {/* Bingkai keliling luar */}
+          <Line d="M20 62 H980" len={960} delay={0.12} o={W} />
+          <Line d="M20 566 H980" len={960} delay={0.22} o={W} />
+          <Line d="M20 62 V566" len={504} delay={0.08} o={W} />
+          <Line d="M980 62 V566" len={504} delay={0.32} o={W} />
 
-      {/* Balok tingkat */}
-      {ys.map((y, i) => (
-        <Line key={`b${y}`} d={`M80 ${y} H680`} len={600} delay={0.3 + i * 0.15} />
-      ))}
+          {/* Kolom sayap kiri/kanan & sumbu tengah tipis */}
+          <Line d="M240 62 V566" len={504} delay={0.18} o={0.2} />
+          <Line d="M760 62 V566" len={504} delay={0.26} o={0.2} />
+          <Line d="M500 62 V566" len={504} delay={0.34} o={0.09} />
+          <Line d="M20 314 H980" len={960} delay={0.42} o={0.1} />
 
-      {/* Garis tanah */}
-      <Line d="M20 380 H740" len={720} delay={0.1} />
+          {/* Bracing silang di sayap terluar kiri & kanan (tengah tetap bersih untuk 3D & teks) */}
+          <Line d="M20 62 L240 314" len={335} delay={0.62} o={D} />
+          <Line d="M240 62 L20 314" len={335} delay={0.7} o={D} />
+          <Line d="M20 314 L240 566" len={335} delay={0.78} o={D} />
+          <Line d="M240 314 L20 566" len={335} delay={0.86} o={D} />
 
-      {/* Bracing silang per bentang */}
-      {xs.slice(0, 3).map((x, i) => (
-        <g key={`x${i}`}>
-          <Line d={`M${x} 380 L${x + 200} 220`} len={245} delay={0.7 + i * 0.08} o={D} />
-          <Line d={`M${x + 200} 380 L${x} 220`} len={245} delay={0.78 + i * 0.08} o={D} />
-          <Line d={`M${x} 220 L${x + 200} 60`} len={245} delay={0.94 + i * 0.08} o={D} />
-          <Line d={`M${x + 200} 220 L${x} 60`} len={245} delay={1.02 + i * 0.08} o={D} />
-        </g>
-      ))}
+          <Line d="M760 62 L980 314" len={335} delay={0.66} o={D} />
+          <Line d="M980 62 L760 314" len={335} delay={0.74} o={D} />
+          <Line d="M760 314 L980 566" len={335} delay={0.82} o={D} />
+          <Line d="M980 314 L760 566" len={335} delay={0.9} o={D} />
 
-      {/* Garis dimensi horizontal bawah + siku ujung */}
-      <Line d="M80 412 H680" len={600} delay={1.3} o={D} />
-      <path className="bp-fade" d="M76 408 l4 4 -4 4" stroke="#fff" strokeOpacity={D} strokeWidth={1} style={{ ["--o" as string]: D, animation: "bp-fade 0.5s ease-out 1.6s both" }} />
-      <path className="bp-fade" d="M684 408 l-4 4 4 4" stroke="#fff" strokeOpacity={D} strokeWidth={1} style={{ ["--o" as string]: D, animation: "bp-fade 0.5s ease-out 1.6s both" }} />
+          {/* Garis dimensi keliling ujung ke ujung */}
+          <Line d="M20 46 H980" len={960} delay={1.05} o={D} />
+          <Line d="M20 584 H980" len={960} delay={1.12} o={D} />
+          <Line d="M9 62 V566" len={504} delay={1.18} o={D} />
+          <Line d="M991 62 V566" len={504} delay={1.24} o={D} />
+        </svg>
 
-      {/* Garis dimensi vertikal kanan */}
-      <Line d="M712 60 V380" len={320} delay={1.4} o={D} />
-
-      {/* Titik joint - satu-satunya kuning di layar, diameter kecil */}
-      {xs.flatMap((x) =>
-        ys.map((y) => (
-          <circle
-            key={`j${x}-${y}`}
-            className="bp-fade"
-            cx={x}
-            cy={y}
-            r={2.5}
-            fill="var(--accent)"
-            style={{ animation: `bp-fade 0.4s ease-out 1.5s both` }}
+        {/* Titik joint bulat presisi (tidak ikut ketarik rasio layar) */}
+        {dJoints.map(({ x, y }) => (
+          <span
+            key={`dj-${x}-${y}`}
+            className="bp-fade pointer-events-none absolute h-[5.5px] w-[5.5px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--accent)] shadow-[0_0_6px_rgba(229,72,127,0.75)]"
+            style={{
+              left: `${x / 10}%`,
+              top: `${y / 6}%`,
+              ["--o" as string]: 0.95,
+              animation: "bp-fade 0.45s ease-out 1.3s both",
+            }}
           />
-        )),
-      )}
-    </svg>
+        ))}
+      </div>
+
+      {/* Mobile / HP (< 768px): keliling meninggi atas-bawah menyusuri tepi layar */}
+      <div className="pointer-events-none absolute inset-0 block md:hidden">
+        <svg viewBox="0 0 400 1000" preserveAspectRatio="none" className="h-full w-full" fill="none">
+          {/* Kolom tepi kiri & kanan sepanjang penuh atas-bawah */}
+          <Line d="M14 54 V978" len={924} delay={0.1} o={W} />
+          <Line d="M386 54 V978" len={924} delay={0.2} o={W} />
+
+          {/* Balok pengikat horizontal bertingkat */}
+          {mYs.map((y, idx) => (
+            <Line
+              key={`mb-${y}`}
+              d={`M14 ${y} H386`}
+              len={372}
+              delay={0.25 + idx * 0.08}
+              o={idx === 0 || idx === mYs.length - 1 ? W : 0.13}
+            />
+          ))}
+
+          {/* Bracing silang di segmen teratas & terbawah agar tengah tetap lega */}
+          <Line d="M14 54 L386 238" len={415} delay={0.65} o={D} />
+          <Line d="M386 54 L14 238" len={415} delay={0.72} o={D} />
+          <Line d="M14 790 L386 978" len={417} delay={0.8} o={D} />
+          <Line d="M386 790 L14 978" len={417} delay={0.88} o={D} />
+
+          {/* Garis dimensi vertikal kiri & horizontal bawah */}
+          <Line d="M6 54 V978" len={924} delay={1.05} o={D} />
+          <Line d="M14 988 H386" len={372} delay={1.12} o={D} />
+        </svg>
+
+        {mXs.flatMap((x) =>
+          mYs.map((y) => (
+            <span
+              key={`mj-${x}-${y}`}
+              className="bp-fade pointer-events-none absolute h-[5px] w-[5px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--accent)] shadow-[0_0_6px_rgba(229,72,127,0.75)]"
+              style={{
+                left: `${x / 4}%`,
+                top: `${y / 10}%`,
+                ["--o" as string]: 0.95,
+                animation: "bp-fade 0.45s ease-out 1.2s both",
+              }}
+            />
+          )),
+        )}
+      </div>
+    </div>
   );
 }

@@ -37,7 +37,7 @@ export type HeroProfile = {
 // three.js dimuat terpisah (client only); sebelum siap/tanpa WebGL tampil SVG blueprint 2D
 const Structure3D = dynamic(() => import("@/components/site/structure-3d"), {
   ssr: false,
-  loading: () => <BlueprintBackground className="h-full w-full" />,
+  loading: () => null,
 });
 
 const mask: Variants = {
@@ -141,12 +141,13 @@ export default function Hero({
         style={reduce ? undefined : { y: bpY }}
         className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[100svh] w-full opacity-90 lg:inset-0 lg:h-full lg:opacity-90"
       >
-        {reduce ? (
-          <BlueprintBackground className="h-full w-full opacity-45" />
-        ) : (
+        {!reduce && (
           <Structure3D className="h-full w-full" mode={bimMode} centered={hudHovered} />
         )}
       </motion.div>
+
+      {/* Rangka garis blueprint 2D mengelilingi seluruh Hero ujung ke ujung (melebar di desktop, meninggi di HP) */}
+      <BlueprintBackground className="pointer-events-none absolute inset-0 z-[2] h-full w-full" />
 
       {/* Gradien keterbacaan tipis agar teks hero tetap kontras tanpa menutupi struktur 3D */}
       <div
