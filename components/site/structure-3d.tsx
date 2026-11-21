@@ -915,6 +915,25 @@ function Scene({ mode, centered }: { mode: BimMode; centered: boolean }) {
     }
   });
 
+  const size = useThree((s) => s.size);
+
+  // Sesuaikan jarak kamera & elevasi bangunan agar proporsional di HP, tablet, dan desktop
+  useEffect(() => {
+    const isMobile = size.width < 640;
+    const isTablet = size.width >= 640 && size.width < 1024;
+    if (isMobile) {
+      camera.position.set(10.8, 5.4, 21.5);
+    } else if (isTablet) {
+      camera.position.set(9.4, 5.1, 17.8);
+    } else {
+      camera.position.set(8.4, 4.9, 15.2);
+    }
+    camera.updateProjectionMatrix();
+    if (root.current) {
+      root.current.position.y = isMobile ? 1.6 : isTablet ? 0.7 : 0;
+    }
+  }, [camera, size.width]);
+
   return (
     <>
       <ambientLight intensity={0.75} />
