@@ -215,7 +215,7 @@ export default function Hero({
       </svg>
 
       {/* Konten rata tengah vertikal; padding atas aman untuk navbar tetap, kanan aman dari ELV di HP */}
-      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center pl-5 pr-14 pt-28 pb-16 sm:px-5 md:px-8 lg:pt-32">
+      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center pl-5 pr-14 pt-24 pb-12 sm:px-5 sm:pt-28 sm:pb-16 md:px-8 lg:pt-32">
         <div className="grid w-full items-center gap-6 md:gap-12 lg:grid-cols-[1fr_auto] lg:gap-16">
           {/* Kolom kiri: tipografi */}
           <motion.div
@@ -226,16 +226,16 @@ export default function Hero({
             <div className="overflow-hidden">
               <motion.p
                 variants={mask}
-                className="flex flex-wrap items-center gap-2 font-data text-[11px] uppercase tracking-[0.3em] text-white/60"
+                className="flex items-start gap-2 font-data text-[10px] uppercase tracking-[0.18em] text-white/65 sm:items-center sm:text-[11px] sm:tracking-[0.3em] sm:text-white/60"
               >
                 <span
                   aria-hidden
-                  className="inline-block h-2 w-2 rounded-full bg-[var(--accent)] animate-[blink_2s_ease-in-out_infinite] motion-reduce:animate-none"
+                  className="mt-1 inline-block h-2 w-2 shrink-0 rounded-full bg-[var(--accent)] animate-[blink_2s_ease-in-out_infinite] motion-reduce:animate-none sm:mt-0"
                 />
-                {t.hero.available}
+                <span>{t.hero.available}</span>
               </motion.p>
             </div>
-            <div className="mt-4 overflow-hidden pb-1.5">
+            <div className="mt-2.5 overflow-hidden pb-1.5 sm:mt-4">
               <motion.h1
                 variants={mask}
                 className="font-display font-bold leading-[1.0] tracking-tight"
@@ -244,14 +244,17 @@ export default function Hero({
                 {nama}
               </motion.h1>
             </div>
-            <div className="mt-3 overflow-hidden pb-0.5">
-              <motion.p variants={mask} className="text-lg font-semibold text-[var(--accent)] md:text-xl">
+            <div className="mt-2 overflow-hidden pb-0.5 sm:mt-3">
+              <motion.p variants={mask} className="text-base font-semibold text-[var(--accent)] sm:text-lg md:text-xl">
                 {tDyn(
                   profile.tagline ?? "Perencana Struktur, Drafter & Pengawas Lapangan",
                 )}
               </motion.p>
             </div>
-            <motion.p variants={rise} className="mt-6 max-w-[60ch] text-sm leading-7 text-white/75">
+            <motion.p
+              variants={rise}
+              className="mt-3.5 max-w-[60ch] text-[13px] leading-[1.6] text-white/80 [text-shadow:0_1px_8px_rgba(18,8,18,0.65)] sm:mt-6 sm:text-sm sm:leading-7 sm:text-white/75"
+            >
               {tDyn(
                 profile.bio ??
                   "Setiap proyek yang baik dimulai dari perencanaan yang matang dan pengawasan yang konsisten. Saya Sajida, lulusan Teknik Sipil Universitas Mataram (IPK 3,65): teliti di gambar, disiplin di lapangan, rapi di laporan. Terbiasa memegang beberapa proyek paralel dan menjaga mutu tetap terkendali. Terbuka untuk posisi penuh waktu maupun kolaborasi proyek, mari berdiskusi.",
@@ -259,7 +262,7 @@ export default function Hero({
             </motion.p>
             <motion.div
               variants={rise}
-              className="mt-8 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:gap-3"
+              className="mt-5 grid grid-cols-2 gap-2.5 sm:mt-8 sm:flex sm:flex-wrap sm:gap-3"
             >
               <motion.a
                 href="#proyek"
