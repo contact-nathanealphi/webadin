@@ -139,7 +139,7 @@ export default function Hero({
       {/* Latar struktur 3D penuh selayar sebagai semi-background dengan parallax scroll */}
       <motion.div
         style={reduce ? undefined : { y: bpY }}
-        className="pointer-events-none absolute inset-0 z-0 h-full w-full opacity-55 sm:opacity-65 lg:opacity-80"
+        className="pointer-events-none absolute inset-0 z-0 h-full w-full opacity-85 sm:opacity-85 lg:opacity-90"
       >
         {reduce ? (
           <BlueprintBackground className="h-full w-full opacity-45" />
@@ -214,8 +214,8 @@ export default function Hero({
         <rect width="100%" height="100%" filter="url(#hero-grain)" />
       </svg>
 
-      {/* Konten rata tengah vertikal; padding atas aman untuk navbar tetap */}
-      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-5 pt-28 pb-16 md:px-8 lg:pt-32">
+      {/* Konten rata tengah vertikal; padding atas aman untuk navbar tetap, kanan aman dari ELV di HP */}
+      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center pl-5 pr-14 pt-28 pb-16 sm:px-5 md:px-8 lg:pt-32">
         <div className="grid w-full items-center gap-6 md:gap-12 lg:grid-cols-[1fr_auto] lg:gap-16">
           {/* Kolom kiri: tipografi */}
           <motion.div
@@ -259,14 +259,14 @@ export default function Hero({
             </motion.p>
             <motion.div
               variants={rise}
-              className="mt-8 flex flex-wrap gap-3"
+              className="mt-8 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:gap-3"
             >
               <motion.a
                 href="#proyek"
                 data-cursor="LIHAT"
                 whileHover={reduce ? undefined : { y: -2 }}
                 whileTap={reduce ? undefined : { scale: 0.98 }}
-                className="group inline-flex items-center gap-2 rounded-[2px] bg-[var(--accent)] px-6 py-3 text-[15px] font-bold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-pressed)]"
+                className="group inline-flex items-center justify-center gap-2 rounded-[2px] bg-[var(--accent)] px-4 py-3 text-sm font-bold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-pressed)] sm:px-6 sm:text-[15px]"
               >
                 <span>{t.hero.viewProjects}</span>
                 <ArrowDown size={16} aria-hidden className="transition-transform duration-200 group-hover:translate-y-0.5" />
@@ -279,7 +279,7 @@ export default function Hero({
                   data-cursor="UNDUH"
                   whileHover={reduce ? undefined : { y: -2 }}
                   whileTap={reduce ? undefined : { scale: 0.98 }}
-                  className="inline-flex items-center gap-2 rounded-[2px] border border-white/50 px-6 py-3 text-[15px] font-bold text-white transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                  className="inline-flex items-center justify-center gap-2 rounded-[2px] border border-white/50 px-4 py-3 text-sm font-bold text-white transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] sm:px-6 sm:text-[15px]"
                 >
                   <Download size={16} aria-hidden />
                   <span>{t.hero.downloadCv}</span>
@@ -318,7 +318,7 @@ export default function Hero({
                     preload
                   />
                 </div>
-                <figcaption className="flex items-baseline justify-between gap-3 px-0.5 pt-2.5 font-data text-[10px] uppercase tracking-[0.2em] text-white/70">
+                <figcaption className="flex items-baseline justify-between gap-2 whitespace-nowrap px-0.5 pt-2.5 font-data text-[9px] uppercase tracking-[0.16em] text-white/70 sm:text-[10px] sm:tracking-[0.2em]">
                   <span>{nama}</span>
                   <span className="shrink-0">{t.hero.scale}</span>
                 </figcaption>

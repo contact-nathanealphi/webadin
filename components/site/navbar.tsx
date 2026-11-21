@@ -175,7 +175,14 @@ export default function Navbar({ nama, waUrl }: { nama: string; waUrl: string })
             solid ? "text-[var(--ink)]" : "text-white"
           }`}
         >
-          {nama}
+          {nama === "Sajida Patma Adinda" ? (
+            <>
+              <span className="sm:hidden">Sajida P.A.</span>
+              <span className="hidden sm:inline">{nama}</span>
+            </>
+          ) : (
+            nama
+          )}
         </a>
 
         <nav className="hidden items-center gap-6 text-sm font-semibold sm:flex" aria-label="Navigasi bagian">

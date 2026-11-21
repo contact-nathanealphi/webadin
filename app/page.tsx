@@ -169,7 +169,7 @@ function Section({
   return (
     <section
       id={id}
-      className={`scroll-mt-28 px-5 py-16 md:py-20 md:pl-8 md:pr-20 lg:pr-24 2xl:pr-8 ${tone === "tinted" ? "bg-[var(--surface)]" : ""}`}
+      className={`scroll-mt-28 py-16 pl-5 pr-14 sm:px-5 md:py-20 md:pl-8 md:pr-20 lg:pr-24 2xl:pr-8 ${tone === "tinted" ? "bg-[var(--surface)]" : ""}`}
     >
       <div className="mx-auto max-w-6xl">
         <SectionHeading num={num} title={title} note={note} sectionKey={id} noteCount={noteCount} />
