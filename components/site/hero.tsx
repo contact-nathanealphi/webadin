@@ -136,10 +136,10 @@ export default function Hero({
         />
       )}
 
-      {/* Latar struktur 3D penuh selayar sebagai semi-background dengan parallax scroll */}
+      {/* Latar struktur 3D: di HP/tablet mengikuti viewport pertama agar langsung berada di belakang judul & bio */}
       <motion.div
         style={reduce ? undefined : { y: bpY }}
-        className="pointer-events-none absolute inset-0 z-0 h-full w-full opacity-85 sm:opacity-85 lg:opacity-90"
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[100svh] w-full opacity-90 lg:inset-0 lg:h-full lg:opacity-90"
       >
         {reduce ? (
           <BlueprintBackground className="h-full w-full opacity-45" />
@@ -148,10 +148,10 @@ export default function Hero({
         )}
       </motion.div>
 
-      {/* Gradien keterbacaan tipis dari kiri ke kanan agar teks hero tetap kontras */}
+      {/* Gradien keterbacaan tipis agar teks hero tetap kontras tanpa menutupi struktur 3D */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(90deg,rgba(26,11,22,0.74)_0%,rgba(26,11,22,0.44)_44%,rgba(20,33,61,0.12)_100%)]"
+        className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(180deg,rgba(26,11,22,0.42)_0%,rgba(26,11,22,0.32)_58%,rgba(20,33,61,0.22)_100%)] lg:bg-[linear-gradient(90deg,rgba(26,11,22,0.74)_0%,rgba(26,11,22,0.44)_44%,rgba(20,33,61,0.12)_100%)]"
       />
 
       {/* Koordinat CAD live + kontrol mode BIM (zona penyangga p-3 agar model 3D langsung center sebelum tombol diklik) */}

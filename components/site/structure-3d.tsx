@@ -845,14 +845,31 @@ function Scene({ mode, centered }: { mode: BimMode; centered: boolean }) {
   const root = useRef<THREE.Group>(null);
   const pointer = useRef({ x: 0, y: 0 });
   const camera = useThree((s) => s.camera);
-  const aspect = useThree((s) => s.size.width / s.size.height);
-  const xOffset = aspect > 1.2 ? 0.85 : 0;
-  const fit = THREE.MathUtils.clamp(aspect / 1.18, 0.52, 0.96);
+  const size = useThree((s) => s.size);
+  const aspect = size.width / Math.max(1, size.height);
+  const isMobile = size.width < 640;
+  const isTablet = size.width >= 640 && size.width < 1024;
+  const xOffset = isMobile ? -0.35 : isTablet ? 0.25 : aspect > 1.2 ? 0.85 : 0;
+  const yOffset = isMobile ? 1.15 : isTablet ? 0.45 : 0;
+  const fit = isMobile
+    ? THREE.MathUtils.clamp(aspect * 1.32, 0.56, 0.68)
+    : isTablet
+      ? THREE.MathUtils.clamp(aspect / 1.05, 0.66, 0.86)
+      : THREE.MathUtils.clamp(aspect / 1.18, 0.72, 0.96);
 
   useEffect(() => {
-    camera.lookAt(0, 3.3, 0);
+    if (isMobile) {
+      camera.position.set(7.6, 4.5, 17.2);
+      camera.lookAt(0.25, 2.35, 0);
+    } else if (isTablet) {
+      camera.position.set(8.6, 4.8, 16.5);
+      camera.lookAt(0, 3.0, 0);
+    } else {
+      camera.position.set(8.4, 4.9, 15.2);
+      camera.lookAt(0, 3.3, 0);
+    }
     camera.updateProjectionMatrix();
-  }, [camera]);
+  }, [camera, isMobile, isTablet]);
 
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
@@ -896,15 +913,16 @@ function Scene({ mode, centered }: { mode: BimMode; centered: boolean }) {
       const shakeY = Math.cos(t * 64) * shakeDecay * 0.85;
 
       // Saat kursor di area HUD kontrol mode, netralkan ke tengah agar animasi klik mulai dari posisi center
-      const px = centeredRef.current ? 0 : pointer.current.x;
-      const py = centeredRef.current ? 0 : pointer.current.y;
+      const ptrScale = isMobile ? 0.2 : 1;
+      const px = centeredRef.current ? 0 : pointer.current.x * ptrScale;
+      const py = centeredRef.current ? 0 : pointer.current.y * ptrScale;
 
       // Sensitivitas kursor lebih responsif (rotasi + parallax halus)
       const baseY = -0.34;
       const targetY = baseY + px * 0.46 + Math.sin(t * 0.3) * 0.035;
       const targetX = 0.04 + py * 0.15;
       const targetPosX = xOffset - px * 0.75 + shakeX;
-      const targetPosY = -py * 0.35 + shakeY;
+      const targetPosY = yOffset - py * 0.35 + shakeY;
 
       const k = Math.min(1, dt * 6.5);
       r.rotation.y += (targetY - r.rotation.y) * k;
@@ -914,25 +932,6 @@ function Scene({ mode, centered }: { mode: BimMode; centered: boolean }) {
       r.scale.setScalar(fit);
     }
   });
-
-  const size = useThree((s) => s.size);
-
-  // Sesuaikan jarak kamera & elevasi bangunan agar proporsional di HP, tablet, dan desktop
-  useEffect(() => {
-    const isMobile = size.width < 640;
-    const isTablet = size.width >= 640 && size.width < 1024;
-    if (isMobile) {
-      camera.position.set(10.8, 5.4, 21.5);
-    } else if (isTablet) {
-      camera.position.set(9.4, 5.1, 17.8);
-    } else {
-      camera.position.set(8.4, 4.9, 15.2);
-    }
-    camera.updateProjectionMatrix();
-    if (root.current) {
-      root.current.position.y = isMobile ? 1.6 : isTablet ? 0.7 : 0;
-    }
-  }, [camera, size.width]);
 
   return (
     <>
