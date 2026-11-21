@@ -1,6 +1,6 @@
 "use client";
 // /admin/projects - kelola proyek: daftar, tambah, sunting, terbitkan, hapus.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Button,
   Card,
@@ -8,9 +8,8 @@ import {
   Input,
   StatusLine,
   Textarea,
-  UploadField,
 } from "@/components/admin/ui";
-import { api } from "@/lib/api-client";
+import { api, uploadFile } from "@/lib/api-client";
 
 type Project = {
   id: string;
@@ -18,6 +17,7 @@ type Project = {
   category: "STRUKTUR" | "JALAN_TRANSPORTASI" | "MANAJEMEN_KONSTRUKSI";
   shortDescription: string;
   thumbnailUrl: string | null;
+  galleryUrls: string[];
   problem: string;
   approach: string;
   challenge: string;
@@ -34,6 +34,7 @@ const blank: Draft = {
   category: "STRUKTUR",
   shortDescription: "",
   thumbnailUrl: null,
+  galleryUrls: [],
   problem: "",
   approach: "",
   challenge: "",
@@ -55,6 +56,8 @@ export default function ProjectsPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [toolsText, setToolsText] = useState("");
   const [busy, setBusy] = useState(false);
+  const [uploadingPhotos, setUploadingPhotos] = useState(false);
+  const photoInputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -256,11 +259,116 @@ export default function ProjectsPage() {
               <Input value={toolsText} onChange={(e) => setToolsText(e.target.value)} />
             </Field>
 
-            <UploadField
-              label="Thumbnail proyek"
-              value={draft.thumbnailUrl}
-              onChange={(url) => setDraft({ ...draft, thumbnailUrl: url })}
-            />
+            <Field
+              label="Galeri Foto Proyek"
+              hint="Bisa unggah lebih dari 1 foto, pilih foto sampul utama, atau hapus foto lama."
+            >
+              <div className="space-y-3">
+                <input
+                  ref={photoInputRef}
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  className="hidden"
+                  onChange={async (e) => {
+                    const files = Array.from(e.target.files ?? []);
+                    if (files.length === 0) return;
+                    setUploadingPhotos(true);
+                    setError(null);
+                    try {
+                      const uploaded = await Promise.all(files.map((f) => uploadFile(f)));
+                      const newUrls = uploaded.map((u) => u.url);
+                      setDraft((prev) => {
+                        if (!prev) return prev;
+                        const existing = [prev.thumbnailUrl, ...(prev.galleryUrls ?? [])].filter(
+                          (u): u is string => Boolean(u),
+                        );
+                        const merged = [...new Set([...existing, ...newUrls])];
+                        return {
+                          ...prev,
+                          thumbnailUrl: merged[0] ?? null,
+                          galleryUrls: merged.slice(1),
+                        };
+                      });
+                    } catch (err) {
+                      setError(err instanceof Error ? err.message : "Gagal mengunggah foto");
+                    } finally {
+                      setUploadingPhotos(false);
+                      if (photoInputRef.current) photoInputRef.current.value = "";
+                    }
+                  }}
+                />
+
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    disabled={uploadingPhotos}
+                    onClick={() => photoInputRef.current?.click()}
+                  >
+                    {uploadingPhotos ? "Mengunggah..." : "+ Tambah Foto"}
+                  </Button>
+                </div>
+
+                {(() => {
+                  const allPhotos = [draft.thumbnailUrl, ...(draft.galleryUrls ?? [])].filter(
+                    (u): u is string => Boolean(u),
+                  );
+                  const uniquePhotos = [...new Set(allPhotos)];
+                  if (uniquePhotos.length === 0) {
+                    return <p className="text-xs text-neutral-400">Belum ada foto proyek.</p>;
+                  }
+                  return (
+                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                      {uniquePhotos.map((url, idx) => {
+                        const isCover = url === draft.thumbnailUrl;
+                        return (
+                          <div
+                            key={`${url}-${idx}`}
+                            className="overflow-hidden rounded-md border border-neutral-200 bg-neutral-50"
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={url} alt={`Foto ${idx + 1}`} className="aspect-[4/3] w-full object-cover" />
+                            <div className="flex items-center justify-between gap-1 border-t border-neutral-200 bg-white px-2 py-1.5">
+                              {isCover ? (
+                                <span className="rounded bg-[var(--surface)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--accent-pressed)]">
+                                  Sampul
+                                </span>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const rest = uniquePhotos.filter((u) => u !== url);
+                                    setDraft({ ...draft, thumbnailUrl: url, galleryUrls: rest });
+                                  }}
+                                  className="text-[11px] font-medium text-neutral-600 hover:text-[var(--accent)]"
+                                >
+                                  Jadikan sampul
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const remaining = uniquePhotos.filter((u) => u !== url);
+                                  setDraft({
+                                    ...draft,
+                                    thumbnailUrl: remaining[0] ?? null,
+                                    galleryUrls: remaining.slice(1),
+                                  });
+                                }}
+                                className="text-[11px] font-medium text-red-600 hover:underline"
+                              >
+                                Hapus
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                })()}
+              </div>
+            </Field>
 
             <div className="flex gap-2">
               <Button type="submit" busy={busy}>

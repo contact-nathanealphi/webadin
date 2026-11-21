@@ -32,6 +32,7 @@ export const projectCreateSchema = z.object({
   category: categoryEnum,
   shortDescription: z.string().min(1).max(400),
   thumbnailUrl: z.string().url().or(z.string().startsWith("/")).nullable().optional(),
+  galleryUrls: z.array(z.string().url().or(z.string().startsWith("/"))).max(20).default([]),
   problem: z.string().min(1, "Isi bagian masalah"),
   approach: z.string().min(1, "Isi bagian pendekatan"),
   challenge: z.string().min(1, "Isi bagian kendala"),

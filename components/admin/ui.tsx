@@ -75,7 +75,7 @@ export function UploadField({
 }: {
   label: string;
   value?: string | null;
-  onChange: (url: string) => void;
+  onChange: (url: string | null) => void;
   accept?: string;
   hint?: string;
 }) {
@@ -94,12 +94,13 @@ export function UploadField({
       setError(e instanceof Error ? e.message : "Unggahan gagal");
     } finally {
       setUploading(false);
+      if (ref.current) ref.current.value = "";
     }
   }
 
   return (
     <Field label={label} hint={hint ?? "Format gambar atau PDF, maksimal 5 MB."}>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2.5">
         <input
           ref={ref}
           type="file"
@@ -108,17 +109,33 @@ export function UploadField({
           onChange={(e) => onPick(e.target.files?.[0])}
         />
         <Button type="button" variant="secondary" disabled={uploading} onClick={() => ref.current?.click()}>
-          Pilih file
+          {value ? "Ganti file" : "Pilih file"}
         </Button>
-        {value &&
-          (value.match(/\.(png|jpe?g|webp|gif)(?:[?#].*)?$/i) ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={value} alt="Pratinjau" className="h-10 w-10 rounded border border-neutral-200 object-cover" />
-          ) : (
-            <a href={value} target="_blank" rel="noreferrer" className="text-xs text-[var(--accent)] underline">
-              {value.split("/").pop()}
-            </a>
-          ))}
+        {value && (
+          <>
+            {value.match(/\.(png|jpe?g|webp|gif)(?:[?#].*)?$/i) ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={value} alt="Pratinjau" className="h-12 w-12 rounded-md border border-neutral-200 object-cover" />
+            ) : (
+              <a
+                href={value}
+                target="_blank"
+                rel="noreferrer"
+                className="max-w-[200px] truncate text-xs text-[var(--accent)] underline"
+              >
+                {value.split("/").pop()}
+              </a>
+            )}
+            <Button
+              type="button"
+              variant="danger"
+              disabled={uploading}
+              onClick={() => onChange(null)}
+            >
+              Hapus
+            </Button>
+          </>
+        )}
       </div>
       {uploading && <p className="mt-1 text-xs text-neutral-500">Mengunggah...</p>}
       {error && <p className="mt-1 text-xs text-red-600">{error}</p>}

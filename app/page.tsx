@@ -73,11 +73,16 @@ export default async function Home() {
           {projects.length ? (
             <Projects
               waUrl={waUrl}
-              items={projects.map((p) => ({
-                ...p,
-                // Gambar dokumentasi hanya bila ada thumbnail; proyek lain tanpa gambar.
-                images: p.thumbnailUrl ? [{ src: p.thumbnailUrl }] : undefined,
-              }))}
+              items={projects.map((p) => {
+                const allImgs = [p.thumbnailUrl, ...(p.galleryUrls ?? [])].filter(
+                  (u): u is string => Boolean(u),
+                );
+                const uniqueImgs = [...new Set(allImgs)];
+                return {
+                  ...p,
+                  images: uniqueImgs.length > 0 ? uniqueImgs.map((src) => ({ src })) : undefined,
+                };
+              })}
             />
           ) : (
             <p className="text-[var(--ink-soft)]">Belum ada proyek yang dipublikasikan.</p>

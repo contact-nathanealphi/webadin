@@ -44,6 +44,7 @@ model Project {
   category         ProjectCategory
   shortDescription String
   thumbnailUrl     String?
+  galleryUrls      String[]        @default([])
   problem          String
   approach         String
   challenge        String
