@@ -159,6 +159,8 @@ export default function ProjectsPage() {
         {!draft && <Button onClick={startNew}>Tambah proyek</Button>}
       </div>
 
+      <StatusLine error={error} notice={notice} />
+
       {draft ? (
         <form onSubmit={save}>
           <Card className="mt-6 max-w-3xl space-y-4">
@@ -259,8 +261,6 @@ export default function ProjectsPage() {
               value={draft.thumbnailUrl}
               onChange={(url) => setDraft({ ...draft, thumbnailUrl: url })}
             />
-
-            <StatusLine error={error} notice={notice} />
 
             <div className="flex gap-2">
               <Button type="submit" busy={busy}>

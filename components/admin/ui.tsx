@@ -80,17 +80,20 @@ export function UploadField({
   hint?: string;
 }) {
   const ref = useRef<HTMLInputElement>(null);
-  const [status, setStatus] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function onPick(file?: File) {
     if (!file) return;
-    setStatus("Mengunggah...");
+    setUploading(true);
+    setError(null);
     try {
       const { url } = await uploadFile(file);
       onChange(url);
-      setStatus(null);
     } catch (e) {
-      setStatus(e instanceof Error ? e.message : "Unggahan gagal");
+      setError(e instanceof Error ? e.message : "Unggahan gagal");
+    } finally {
+      setUploading(false);
     }
   }
 
@@ -104,11 +107,11 @@ export function UploadField({
           className="hidden"
           onChange={(e) => onPick(e.target.files?.[0])}
         />
-        <Button type="button" variant="secondary" onClick={() => ref.current?.click()}>
+        <Button type="button" variant="secondary" disabled={uploading} onClick={() => ref.current?.click()}>
           Pilih file
         </Button>
         {value &&
-          (value.match(/\.(png|jpe?g|webp|gif)$/i) ? (
+          (value.match(/\.(png|jpe?g|webp|gif)(?:[?#].*)?$/i) ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={value} alt="Pratinjau" className="h-10 w-10 rounded border border-neutral-200 object-cover" />
           ) : (
@@ -117,7 +120,8 @@ export function UploadField({
             </a>
           ))}
       </div>
-      {status && <p className="mt-1 text-xs text-red-600">{status}</p>}
+      {uploading && <p className="mt-1 text-xs text-neutral-500">Mengunggah...</p>}
+      {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
     </Field>
   );
 }

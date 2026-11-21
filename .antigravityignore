@@ -1,0 +1,65 @@
+# Secrets & keys
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*credentials*.json
+*secret*
+
+# Dependencies & env
+node_modules/
+**/node_modules/
+vendor/
+**/vendor/
+.venv/
+venv/
+**/__pycache__/
+
+# Build & cache
+dist/
+**/dist/
+build/
+**/build/
+.next/
+**/.next/
+.dart_tool/
+**/.dart_tool/
+.gradle/
+**/.gradle/
+**/ios/Pods/
+target/
+coverage/
+.cache/
+
+# Git, lockfile & log
+.git/
+**/.git/
+*.lock
+package-lock.json
+**/package-lock.json
+yarn.lock
+pnpm-lock.yaml
+pubspec.lock
+composer.lock
+**/*.log
+
+# Dump, arsip & media
+*.sql
+*.sql.gz
+*.sqlite
+*.tar.xz
+*.tar.gz
+*.zip
+backups/
+**/*.png
+**/*.jpg
+**/*.jpeg
+**/*.mp4
+**/*.pdf
+
+# Lokal proyek (Vercel & aset materi)
+.vercel/
+.vercel-tmp/
+public/materi/
+public/uploads/

@@ -5,24 +5,38 @@ import type { Variants } from "framer-motion";
 
 export const EASE = [0.22, 1, 0.36, 1] as const;
 
-export const DURATION = {
-  fast: 0.2,
-  base: 0.5,
-  slow: 0.9,
+export const SPRING_SNAPPY = {
+  type: "spring",
+  stiffness: 420,
+  damping: 34,
+  mass: 0.8,
 } as const;
 
-export const STAGGER = 0.08;
+export const SPRING_MODAL = {
+  type: "spring",
+  stiffness: 320,
+  damping: 32,
+  mass: 0.9,
+} as const;
+
+export const DURATION = {
+  instant: 0.14,
+  fast: 0.22,
+  base: 0.38,
+  slow: 0.72,
+} as const;
+
+export const STAGGER = 0.05;
 
 // Semua animasi scroll memakai whileInView + viewport di bawah ini.
-// PENTING: pakai `amount` (rasio elemen yang harus terlihat), BUKAN `margin`
-// negatif. Margin negatif (-80px) mengecilkan area pengamatan sehingga elemen
-// di layar kecil / saat filter berganti tidak pernah dianggap terlihat.
-export const VIEWPORT = { once: true, amount: 0.15 } as const;
+// Memakai `amount: "some"` agar section panjang di layar kecil atau saat
+// melompat cepat via anchor langsung terpicu saat sebagian elemen terlihat.
+export const VIEWPORT = { once: true, amount: "some" } as const;
 
 // Hanya transform/opacity yang dianimasikan agar tetap 60fps
 
 export const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 24 },
+  hidden: { opacity: 0, y: 16 },
   visible: { opacity: 1, y: 0, transition: { duration: DURATION.base, ease: EASE } },
 };
 
@@ -48,5 +62,15 @@ export const slideRight: Variants = {
 
 export const staggerContainer: Variants = {
   hidden: {},
-  visible: { transition: { staggerChildren: STAGGER, delayChildren: 0.1 } },
+  visible: { transition: { staggerChildren: STAGGER, delayChildren: 0.04 } },
+};
+
+export const drawLineX: Variants = {
+  hidden: { scaleX: 0 },
+  visible: { scaleX: 1, transition: { duration: 0.6, ease: EASE } },
+};
+
+export const drawTickY: Variants = {
+  hidden: { scaleY: 0, opacity: 0 },
+  visible: { scaleY: 1, opacity: 1, transition: { duration: 0.24, delay: 0.3, ease: EASE } },
 };

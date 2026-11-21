@@ -1,20 +1,25 @@
 "use client";
-// Hero 100vh: konten rata tengah vertikal, SVG struktur besar sebagai latar sisi
-// kanan, foto berlapis di depannya (glow pink + grain), stat menyatu sebagai
-// satu baris tipis di dasar hero. Maksimal tiga warna aktif: plum, pink, putih.
+// Hero 100vh: konten rata tengah vertikal, SVG struktur besar dengan parallax scroll,
+// cursor spotlight & koordinat CAD live di desktop (MotionValue, zero re-render),
+// foto berlapis di depannya dengan 4 tanda siku CAD, stat tipis di dasar hero.
 
 import Image from "next/image";
-import { useEffect } from "react";
+import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
 import {
   animate,
   motion,
   useMotionValue,
   useReducedMotion,
+  useScroll,
+  useSpring,
   useTransform,
   type MotionValue,
   type Variants,
 } from "framer-motion";
+import { ArrowDown, Download } from "lucide-react";
 import BlueprintBackground from "@/components/site/blueprint-structure";
+import type { BimMode } from "@/components/site/structure-3d";
 import { EASE } from "@/lib/motion";
 
 // Semua field opsional: halaman tetap tampil walau baris profil belum ada
@@ -27,14 +32,20 @@ export type HeroProfile = {
   ipk?: number | null;
 };
 
+// three.js dimuat terpisah (client only); sebelum siap/tanpa WebGL tampil SVG blueprint 2D
+const Structure3D = dynamic(() => import("@/components/site/structure-3d"), {
+  ssr: false,
+  loading: () => <BlueprintBackground className="h-full w-full" />,
+});
+
 const mask: Variants = {
   hidden: { y: "110%" },
-  visible: { y: "0%", transition: { duration: 0.7, ease: EASE } },
+  visible: { y: "0%", transition: { duration: 0.65, ease: EASE } },
 };
 
 const rise: Variants = {
   hidden: { opacity: 0, y: 16 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: EASE } },
 };
 
 const formatStat = (v: number, decimals: number) =>
@@ -55,7 +66,7 @@ function CountUp({ value, decimals = 0 }: { value: number; decimals?: number }) 
       mv.set(value);
       return;
     }
-    const controls = animate(mv, value, { duration: 1.4, ease: EASE, delay: 0.4 });
+    const controls = animate(mv, value, { duration: 1.35, ease: EASE, delay: 0.35 });
     return () => controls.stop();
   }, [mv, value, reduce]);
 
@@ -71,6 +82,33 @@ export default function Hero({
   projectCount: number;
   certCount: number;
 }) {
+  const heroRef = useRef<HTMLElement>(null);
+  const reduce = useReducedMotion();
+  const [bimMode, setBimMode] = useState<BimMode>("assembled");
+  const [hudHovered, setHudHovered] = useState(false);
+
+  // Parallax halus untuk latar struktur CAD saat scroll
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const bpY = useTransform(scrollYProgress, [0, 1], [0, 64]);
+
+  // Cursor spotlight & koordinat CAD live (desktop mouse only, tanpa state re-render)
+  const pointerX = useMotionValue(420);
+  const pointerY = useMotionValue(260);
+  const spotX = useSpring(pointerX, { stiffness: 180, damping: 28, mass: 0.5 });
+  const spotY = useSpring(pointerY, { stiffness: 180, damping: 28, mass: 0.5 });
+  const coordXText = useTransform(pointerX, (v) => String(Math.max(0, Math.round(v))).padStart(4, "0"));
+  const coordYText = useTransform(pointerY, (v) => String(Math.max(0, Math.round(v))).padStart(4, "0"));
+
+  function handlePointerMove(e: React.PointerEvent<HTMLElement>) {
+    if (reduce || e.pointerType !== "mouse") return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    pointerX.set(e.clientX - rect.left);
+    pointerY.set(e.clientY - rect.top);
+  }
+
   const nama = profile.name ?? "Sajida Patma Adinda";
   const stats: Array<{ label: string; value: number; decimals?: number }> = [
     { label: "IPK", value: profile.ipk ?? 0, decimals: 2 },
@@ -80,14 +118,92 @@ export default function Hero({
 
   return (
     <section
+      ref={heroRef}
+      onPointerMove={handlePointerMove}
       className="blueprint-grid relative isolate flex min-h-svh flex-col overflow-hidden text-white"
       style={{ background: "linear-gradient(135deg, var(--ink) 0%, var(--navy) 100%)" }}
     >
-      {/* Latar struktur besar - hide di mobile (<768px) agar tidak terpotong */}
-      <BlueprintBackground className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-[58%] opacity-60 md:block lg:opacity-100" />
+      {/* Cursor blueprint spotlight - desktop mouse only, GPU translate3d */}
+      {!reduce && (
+        <motion.div
+          aria-hidden
+          style={{ x: spotX, y: spotY }}
+          className="pointer-events-none absolute left-0 top-0 z-[2] hidden h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(229,72,127,0.16)_0%,transparent_65%)] blur-xl lg:block"
+        />
+      )}
+
+      {/* Latar struktur 3D penuh selayar sebagai semi-background dengan parallax scroll */}
+      <motion.div
+        style={reduce ? undefined : { y: bpY }}
+        className="pointer-events-none absolute inset-0 z-0 h-full w-full opacity-55 sm:opacity-65 lg:opacity-80"
+      >
+        {reduce ? (
+          <BlueprintBackground className="h-full w-full opacity-45" />
+        ) : (
+          <Structure3D className="h-full w-full" mode={bimMode} centered={hudHovered} />
+        )}
+      </motion.div>
+
+      {/* Gradien keterbacaan tipis dari kiri ke kanan agar teks hero tetap kontras */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(90deg,rgba(26,11,22,0.74)_0%,rgba(26,11,22,0.44)_44%,rgba(20,33,61,0.12)_100%)]"
+      />
+
+      {/* Koordinat CAD live + kontrol mode BIM (zona penyangga p-3 agar model 3D langsung center sebelum tombol diklik) */}
+      <div
+        onPointerEnter={() => setHudHovered(true)}
+        onPointerLeave={() => setHudHovered(false)}
+        onFocus={() => setHudHovered(true)}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setHudHovered(false);
+        }}
+        className="pointer-events-auto absolute right-1 top-[56px] z-20 flex items-center gap-2 p-3 sm:right-3 sm:top-[68px] lg:right-5 lg:top-[84px]"
+      >
+        <div
+          aria-hidden
+          className="hidden items-center gap-2 border border-white/15 bg-[var(--ink)]/55 px-2.5 py-1 font-data text-[10px] tracking-[0.18em] text-white/60 backdrop-blur-sm md:flex"
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
+          <span>
+            CAD // X:<motion.span>{coordXText}</motion.span> Y:<motion.span>{coordYText}</motion.span> MM
+          </span>
+        </div>
+        {!reduce && (
+          <div
+            role="group"
+            aria-label="Mode tampilan model 3D"
+            className="pointer-events-auto flex items-center border border-white/15 bg-[var(--ink)]/65 p-0.5 font-data text-[10px] tracking-[0.14em] backdrop-blur-sm"
+          >
+            {(
+              [
+                { id: "assembled", label: "UTUH" },
+                { id: "exploded", label: "URAI" },
+                { id: "xray", label: "X-RAY" },
+                { id: "collapsed", label: "HANCUR" },
+              ] as const
+            ).map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                data-cursor="MODE"
+                aria-pressed={bimMode === m.id}
+                onClick={() => setBimMode(m.id)}
+                className={`px-2 py-0.5 transition-colors ${
+                  bimMode === m.id
+                    ? "bg-[var(--accent)] font-semibold text-white"
+                    : "text-white/65 hover:text-white"
+                }`}
+              >
+                {m.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
 
       {/* Grain halus di atas background */}
-      <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.05]">
+      <svg aria-hidden className="pointer-events-none absolute inset-0 z-[2] h-full w-full opacity-[0.05]">
         <filter id="hero-grain">
           <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" />
         </filter>
@@ -95,35 +211,41 @@ export default function Hero({
       </svg>
 
       {/* Konten rata tengah vertikal; padding atas aman untuk navbar tetap */}
-      <div className="mx-auto flex w-full max-w-6xl flex-1 items-center px-5 pt-28 pb-16 md:px-8 lg:pt-32">
+      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-5 pt-28 pb-16 md:px-8 lg:pt-32">
         <div className="grid w-full items-center gap-6 md:gap-12 lg:grid-cols-[1fr_auto] lg:gap-16">
           {/* Kolom kiri: tipografi */}
           <motion.div
             initial="hidden"
             animate="visible"
-            variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.08, delayChildren: 0.15 } } }}
+            variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.08, delayChildren: 0.12 } } }}
           >
-            <motion.p
-              variants={mask}
-              className="flex flex-wrap items-center gap-2 overflow-hidden font-data text-[11px] uppercase tracking-[0.3em] text-white/60"
-            >
-              <span
-                aria-hidden
-                className="inline-block h-2 w-2 rounded-full bg-[var(--accent)] animate-[blink_2s_ease-in-out_infinite] motion-reduce:animate-none"
-              />
-              Siap Berkontribusi & Terbuka untuk Kerja Sama
-            </motion.p>
-            <motion.h1
-              variants={mask}
-              className="mt-4 overflow-hidden font-display font-bold leading-[0.95] tracking-tight"
-              style={{ fontSize: "clamp(2.25rem, 9vw, 6.5rem)" }}
-            >
-              {nama}
-            </motion.h1>
-            <motion.p variants={mask} className="mt-4 overflow-hidden text-lg font-semibold text-[var(--accent)] md:text-xl">
-              {profile.tagline ??
-                "Perencana Struktur, Drafter & Pengawas Lapangan"}
-            </motion.p>
+            <div className="overflow-hidden">
+              <motion.p
+                variants={mask}
+                className="flex flex-wrap items-center gap-2 font-data text-[11px] uppercase tracking-[0.3em] text-white/60"
+              >
+                <span
+                  aria-hidden
+                  className="inline-block h-2 w-2 rounded-full bg-[var(--accent)] animate-[blink_2s_ease-in-out_infinite] motion-reduce:animate-none"
+                />
+                Siap Berkontribusi & Terbuka untuk Kerja Sama
+              </motion.p>
+            </div>
+            <div className="mt-4 overflow-hidden pb-1.5">
+              <motion.h1
+                variants={mask}
+                className="font-display font-bold leading-[1.0] tracking-tight"
+                style={{ fontSize: "clamp(2.25rem, 9vw, 6.5rem)" }}
+              >
+                {nama}
+              </motion.h1>
+            </div>
+            <div className="mt-3 overflow-hidden pb-0.5">
+              <motion.p variants={mask} className="text-lg font-semibold text-[var(--accent)] md:text-xl">
+                {profile.tagline ??
+                  "Perencana Struktur, Drafter & Pengawas Lapangan"}
+              </motion.p>
+            </div>
             <motion.p variants={rise} className="mt-6 max-w-[60ch] text-sm leading-7 text-white/75">
               {profile.bio ??
                 "Setiap proyek yang baik dimulai dari perencanaan yang matang dan pengawasan yang konsisten. Saya Sajida, lulusan Teknik Sipil Universitas Mataram (IPK 3,65): teliti di gambar, disiplin di lapangan, rapi di laporan. Terbiasa memegang beberapa proyek paralel dan menjaga mutu tetap terkendali. Terbuka untuk posisi penuh waktu maupun kolaborasi proyek, mari berdiskusi."}
@@ -132,21 +254,29 @@ export default function Hero({
               variants={rise}
               className="mt-8 flex flex-wrap gap-3"
             >
-              <a
+              <motion.a
                 href="#proyek"
-                className="rounded-[2px] border border-[var(--accent)] px-6 py-3 text-[15px] font-bold text-white transition-colors hover:bg-[var(--accent)] hover:text-[var(--on-accent)]"
+                data-cursor="LIHAT"
+                whileHover={reduce ? undefined : { y: -2 }}
+                whileTap={reduce ? undefined : { scale: 0.98 }}
+                className="group inline-flex items-center gap-2 rounded-[2px] bg-[var(--accent)] px-6 py-3 text-[15px] font-bold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-pressed)]"
               >
-                Lihat Proyek
-              </a>
+                <span>Lihat Proyek</span>
+                <ArrowDown size={16} aria-hidden className="transition-transform duration-200 group-hover:translate-y-0.5" />
+              </motion.a>
               {profile.cvFileUrl && (
-                <a
+                <motion.a
                   href={profile.cvFileUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-[2px] border border-white/50 px-6 py-3 text-[15px] font-bold text-white transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                  data-cursor="UNDUH"
+                  whileHover={reduce ? undefined : { y: -2 }}
+                  whileTap={reduce ? undefined : { scale: 0.98 }}
+                  className="inline-flex items-center gap-2 rounded-[2px] border border-white/50 px-6 py-3 text-[15px] font-bold text-white transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
                 >
-                  Unduh CV
-                </a>
+                  <Download size={16} aria-hidden />
+                  <span>Unduh CV</span>
+                </motion.a>
               )}
             </motion.div>
           </motion.div>
@@ -162,20 +292,23 @@ export default function Hero({
               <motion.figure
                 initial={{ opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, ease: EASE, delay: 0.35 }}
-                className="relative z-10 bg-[var(--ink)]/30"
+                transition={{ duration: 0.72, ease: EASE, delay: 0.3 }}
+                className="group relative z-10 bg-[var(--ink)]/30"
               >
-                {/* dua corner marks dalam bingkai: kiri atas & kanan bawah - pink */}
-                <span aria-hidden className="absolute left-1 top-1 h-5 w-5 border-l-2 border-t-2 border-[var(--accent)]" />
-                <span aria-hidden className="absolute bottom-1 right-1 h-5 w-5 border-b-2 border-r-2 border-[var(--accent)]" />
+                {/* 4 corner marks CAD dalam bingkai */}
+                <span aria-hidden className="pointer-events-none absolute left-1 top-1 z-20 h-5 w-5 border-l-2 border-t-2 border-[var(--accent)]" />
+                <span aria-hidden className="pointer-events-none absolute right-1 top-1 z-20 h-4 w-4 border-r-2 border-t-2 border-white/30 transition-colors duration-300 group-hover:border-[var(--accent)]" />
+                <span aria-hidden className="pointer-events-none absolute bottom-1 left-1 z-20 h-4 w-4 border-b-2 border-l-2 border-white/30 transition-colors duration-300 group-hover:border-[var(--accent)]" />
+                <span aria-hidden className="pointer-events-none absolute bottom-1 right-1 z-20 h-5 w-5 border-b-2 border-r-2 border-[var(--accent)]" />
                 <div className="relative aspect-[3/4] w-full overflow-hidden border border-[var(--accent)]/60">
                   <Image
                     src={profile.photoUrl}
                     alt={`Foto ${nama}`}
                     fill
                     sizes="(min-width: 1024px) 340px, 80vw"
-                    className="object-cover object-center"
-                    priority
+                    unoptimized={/^https?:\/\//i.test(profile.photoUrl)}
+                    className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:group-hover:scale-100"
+                    preload
                   />
                 </div>
                 <figcaption className="flex items-baseline justify-between gap-3 px-1 pt-2 font-data text-[10px] uppercase tracking-[0.2em] text-white/60">
@@ -193,13 +326,13 @@ export default function Hero({
         <motion.dl
           initial="hidden"
           animate="visible"
-          variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.1, delayChildren: 0.5 } } }}
+          variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.08, delayChildren: 0.45 } } }}
           className="grid grid-cols-3 border-t border-white/15 py-4 font-data"
         >
           {stats.map((s, i) => (
             <motion.div
               key={s.label}
-              variants={{ hidden: { opacity: 0 }, visible: { opacity: 1, transition: { duration: 0.5, ease: EASE } } }}
+              variants={{ hidden: { opacity: 0 }, visible: { opacity: 1, transition: { duration: 0.45, ease: EASE } } }}
               className={`px-4 text-center ${i > 0 ? "border-l border-white/15" : ""}`}
             >
               <dt className="text-[10px] uppercase tracking-[0.2em] text-white/50">{s.label}</dt>

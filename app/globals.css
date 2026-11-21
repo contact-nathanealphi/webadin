@@ -17,7 +17,7 @@
   --navy: #14213d; /* navy blueprint - pendamping panel gelap & SVG struktur */
   --safety: #ffc400; /* kuning safety - titik joint, badge, angka penting (maks 5%) */
 
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
   color-scheme: light;
@@ -41,6 +41,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
   overflow-x: hidden;
 }
 
@@ -92,7 +93,10 @@ body {
 
 /* Glow pink lembut untuk hover kartu */
 .card-hover {
-  transition: border-color 0.2s var(--ease-out), box-shadow 0.3s var(--ease-out), transform 0.2s var(--ease-out);
+  transition:
+    border-color 0.2s var(--ease-out),
+    box-shadow 0.28s var(--ease-out),
+    transform 0.22s var(--ease-out);
 }
 .card-hover:hover {
   border-color: var(--accent);

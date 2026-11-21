@@ -7,7 +7,11 @@ import { api } from "@/lib/api-client";
 
 function LoginForm() {
   const router = useRouter();
-  const next = useSearchParams().get("next") || "/admin/dashboard";
+  const rawNext = useSearchParams().get("next");
+  const next =
+    rawNext && rawNext.startsWith("/") && !rawNext.startsWith("//")
+      ? rawNext
+      : "/admin/dashboard";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);

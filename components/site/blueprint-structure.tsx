@@ -98,7 +98,7 @@ export default function BlueprintBackground({ className }: { className?: string 
             cx={x}
             cy={y}
             r={2.5}
-            fill="var(--safety)"
+            fill="var(--accent)"
             style={{ animation: `bp-fade 0.4s ease-out 1.5s both` }}
           />
         )),

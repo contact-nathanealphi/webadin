@@ -1,13 +1,20 @@
 // Footer bergaya title block lembar gambar kerja: kotak-kotak Nama, Disiplin,
 // Tahun, Skala, No. Lembar. Bidang plum gelap.
 
-export default function Footer({ nama }: { nama: string }) {
+export default function Footer({
+  nama,
+  totalSheets = 4,
+}: {
+  nama: string;
+  totalSheets?: number;
+}) {
+  const sheetLabel = `${String(totalSheets).padStart(2, "0")}/${String(totalSheets).padStart(2, "0")}`;
   const cells: Array<[string, string]> = [
     ["Nama", nama],
     ["Disiplin", "Teknik Sipil"],
     ["Tahun", String(new Date().getFullYear())],
     ["Skala", "1:1"],
-    ["Lembar", "04/04"],
+    ["Lembar", sheetLabel],
   ];
 
   return (
@@ -17,9 +24,9 @@ export default function Footer({ nama }: { nama: string }) {
           {cells.map(([label, value], i) => (
             <div
               key={label}
-              className={`px-4 py-3 ${i !== cells.length - 1 ? "sm:border-r" : ""} ${
-                i % 2 === 0 ? "border-r" : ""
-              } border-b border-[var(--surface-strong)]/30 last:border-b-0 sm:border-b-0`}
+              className={`px-4 py-3 transition-colors hover:bg-white/[0.04] ${
+                i !== cells.length - 1 ? "sm:border-r" : ""
+              } ${i % 2 === 0 ? "border-r" : ""} border-b border-[var(--surface-strong)]/30 last:border-b-0 sm:border-b-0`}
             >
               <p className="font-data text-[10px] uppercase tracking-[0.2em] text-[var(--surface-strong)]/60">
                 {label}

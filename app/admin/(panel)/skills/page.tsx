@@ -87,15 +87,18 @@ export default function SkillsPage() {
     const a = list[index];
     const b = list[index + dir];
     if (!b) return;
+    const sameOrder = a.displayOrder === b.displayOrder;
+    const nextOrderA = sameOrder ? index + dir + 1 : b.displayOrder;
+    const nextOrderB = sameOrder ? index + 1 : a.displayOrder;
     setList((ls) => {
       const copy = [...ls];
-      copy[index] = b;
-      copy[index + dir] = a;
+      copy[index] = { ...b, displayOrder: nextOrderB };
+      copy[index + dir] = { ...a, displayOrder: nextOrderA };
       return copy;
     });
     await Promise.all([
-      patch(a, { displayOrder: b.displayOrder }),
-      patch(b, { displayOrder: a.displayOrder }),
+      patch(a, { displayOrder: nextOrderA }),
+      patch(b, { displayOrder: nextOrderB }),
     ]);
   }
 

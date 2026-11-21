@@ -9,6 +9,9 @@ import Certificates from "@/components/site/certificates";
 import ContactPanel from "@/components/site/contact-panel";
 import Footer from "@/components/site/footer";
 import BackToTop from "@/components/site/back-to-top";
+import ElevationRuler from "@/components/site/elevation-ruler";
+import CadCursor from "@/components/site/cad-cursor";
+import SectionHeading from "@/components/site/section-heading";
 
 // Halaman ini membaca database saat request, jadi tidak boleh di-prerender
 export const instant = false;
@@ -86,6 +89,7 @@ export default async function Home() {
                         alt=""
                         width={40}
                         height={40}
+                        unoptimized={/^https?:\/\//i.test(t.authorPhotoUrl)}
                         className="rounded-full object-cover"
                       />
                     )}
@@ -106,7 +110,7 @@ export default async function Home() {
           id="sertifikat"
           num={testimonials.length > 0 ? "04" : "03"}
           title="Sertifikat"
-          tone={testimonials.length > 0 ? "plain" : "tinted"}
+          tone={testimonials.length > 0 ? "tinted" : "plain"}
           note={certificates.length ? `${certificates.length} dokumen terverifikasi` : undefined}
         >
           {certificates.length ? (
@@ -125,19 +129,22 @@ export default async function Home() {
           )}
         </Section>
 
-        {/* Panel kontak: bidang gelap penuh, ritme selesai oleh footer */}
-        <section id="kontak" className="scroll-mt-28 px-5 py-16 md:px-8 md:py-20">
-          <div className="mx-auto max-w-6xl">
-            <SectionHeading num={testimonials.length > 0 ? "05" : "04"} title="Hubungi Saya" dark />
-            <div className="mt-8">
-              <ContactPanel waUrl={waUrl} phone={phone} email={email} cvUrl={profile?.cvFileUrl ?? null} />
-            </div>
-          </div>
-        </section>
+        {/* Panel kontak: heading kontras tinggi di atas kertas, panel gelap menonjol di atas footer */}
+        <Section
+          id="kontak"
+          num={testimonials.length > 0 ? "05" : "04"}
+          title="Hubungi Saya"
+          note="respon cepat"
+          tone={testimonials.length > 0 ? "plain" : "tinted"}
+        >
+          <ContactPanel waUrl={waUrl} phone={phone} email={email} cvUrl={profile?.cvFileUrl ?? null} />
+        </Section>
       </main>
 
-      <Footer nama={nama} />
+      <Footer nama={nama} totalSheets={testimonials.length > 0 ? 5 : 4} />
+      <ElevationRuler hasTestimonials={testimonials.length > 0} />
       <BackToTop />
+      <CadCursor />
     </div>
   );
 }
@@ -167,33 +174,5 @@ function Section({
         <div className="mt-8">{children}</div>
       </div>
     </section>
-  );
-}
-
-// Judul section bernomor + garis dimensi ala gambar kerja
-function SectionHeading({ num, title, note, dark }: { num: string; title: string; note?: string; dark?: boolean }) {
-  const lineColor = dark ? "var(--surface-strong)" : "var(--ink)";
-  return (
-    <div>
-      <div className="flex items-baseline justify-between gap-6">
-        <h2 className={`font-display text-2xl font-bold md:text-3xl ${dark ? "text-white" : ""}`}>
-          <span className="mr-3 font-data text-sm font-medium text-[var(--accent)]">
-            {num}
-          </span>
-          {title}
-        </h2>
-        {note && (
-          <span className={`font-data text-xs ${dark ? "text-[var(--surface-strong)]/70" : "text-[var(--ink-soft)]"}`}>
-            {note}
-          </span>
-        )}
-      </div>
-      {/* garis dimensi: garis dengan tanda siku di ujung */}
-      <div className="relative mt-2.5 h-[10px]">
-        <span className="absolute inset-x-0 top-0 h-[2px]" style={{ background: lineColor }} />
-        <span className="absolute left-0 top-0 h-[10px] w-[2px]" style={{ background: lineColor }} />
-        <span className="absolute right-0 top-0 h-[10px] w-[2px]" style={{ background: lineColor }} />
-      </div>
-    </div>
   );
 }

@@ -1,9 +1,9 @@
 "use client";
 // Navbar: transparan dengan teks putih di atas hero gelap, berubah putih solid
-// + blur setelah scroll 80px. Progress scroll pink, scroll-spy garis bawah,
-// drawer mobile di-render lewat portal agar tidak terklip oleh backdrop-blur header.
+// + blur setelah scroll 80px. Progress scroll pink, scroll-spy rAF akurat,
+// drawer mobile via portal dengan scroll-lock, Escape handler, dan nomor indeks CAD.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import {
@@ -14,7 +14,7 @@ import {
   useSpring,
 } from "framer-motion";
 import { Menu, MessageCircle, X } from "lucide-react";
-import { EASE } from "@/lib/motion";
+import { EASE, SPRING_SNAPPY } from "@/lib/motion";
 
 const LINKS = [
   { id: "proyek", label: "Proyek" },
@@ -23,12 +23,14 @@ const LINKS = [
   { id: "kontak", label: "Kontak" },
 ];
 
+const emptySubscribe = () => () => {};
+
 export default function Navbar({ nama, waUrl }: { nama: string; waUrl: string }) {
   const [active, setActive] = useState("");
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   // Portal hanya di client; server render tanpa drawer (tetap konsisten saat hydration)
-  const [mounted] = useState(() => typeof document !== "undefined");
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const reduce = useReducedMotion();
   const router = useRouter();
 
@@ -41,6 +43,7 @@ export default function Navbar({ nama, waUrl }: { nama: string; waUrl: string })
     e.preventDefault();
     // Perilaku normal: kembali ke atas dengan halus
     window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    setActive("");
     const now = Date.now();
     logoClicks.current = now - logoLastClick.current < 2000 ? logoClicks.current + 1 : 1;
     logoLastClick.current = now;
@@ -54,36 +57,73 @@ export default function Navbar({ nama, waUrl }: { nama: string; waUrl: string })
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 });
 
-  // Scroll-spy: tandai section yang sedang terlihat; clear saat masih di hero
+  // Scroll-spy rAF-throttled: akurat termasuk di section paling bawah (#kontak) & saat anchor jump
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) setActive(e.target.id);
-        }
-      },
-      { rootMargin: "-40% 0px -55% 0px" },
-    );
-    for (const l of LINKS) {
-      const el = document.getElementById(l.id);
-      if (el) observer.observe(el);
-    }
-    return () => observer.disconnect();
-  }, []);
+    let frame = 0;
 
-  useEffect(() => {
-    const onScroll = () => {
+    const update = () => {
+      frame = 0;
       setScrolled(window.scrollY > 80);
-      // Saat masih di hero, tidak ada link yang aktif
-      const proyekEl = document.getElementById("proyek");
-      if (proyekEl && window.scrollY < proyekEl.offsetTop - window.innerHeight * 0.6) {
+
+      const existing = LINKS.map((l) => ({
+        id: l.id,
+        el: document.getElementById(l.id),
+      })).filter((item): item is { id: string; el: HTMLElement } => item.el !== null);
+
+      if (existing.length === 0) return;
+
+      const nearBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 48;
+      if (nearBottom) {
+        setActive(existing[existing.length - 1].id);
+        return;
+      }
+
+      const first = existing[0];
+      if (first.el.getBoundingClientRect().top > window.innerHeight * 0.45) {
         setActive("");
+        return;
+      }
+
+      let current = first.id;
+      for (const item of existing) {
+        if (item.el.getBoundingClientRect().top <= 180) {
+          current = item.id;
+        }
+      }
+      setActive(current);
+    };
+
+    const onScroll = () => {
+      if (!frame) {
+        frame = window.requestAnimationFrame(update);
       }
     };
-    onScroll();
+
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
+
+  // Lock scroll body & tutup drawer dengan Escape saat drawer mobile terbuka
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
 
   const solid = scrolled || open;
 
@@ -91,7 +131,7 @@ export default function Navbar({ nama, waUrl }: { nama: string; waUrl: string })
     <header
       className={`fixed inset-x-0 top-0 z-40 transition-[background-color,box-shadow,border-color,padding] duration-300 ${
         solid
-          ? "border-b border-[var(--surface-strong)] bg-white/90 py-1 backdrop-blur-md"
+          ? "border-b border-[var(--surface-strong)] bg-white/90 py-1 shadow-[0_4px_24px_rgba(42,15,31,0.06)] backdrop-blur-md"
           : "border-b border-transparent bg-transparent py-2"
       }`}
     >
@@ -102,11 +142,11 @@ export default function Navbar({ nama, waUrl }: { nama: string; waUrl: string })
         className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-[var(--accent)]"
       />
 
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-5 py-2 md:px-8">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2 sm:gap-6 sm:px-5 md:px-8">
         <a
           href="#"
           onClick={onLogoClick}
-          className={`font-display text-lg font-bold tracking-tight transition-colors select-none [touch-action:manipulation] ${
+          className={`min-w-0 truncate whitespace-nowrap font-display text-[15px] font-bold tracking-tight transition-colors select-none [touch-action:manipulation] sm:text-lg ${
             solid ? "text-[var(--ink)]" : "text-white"
           }`}
         >
@@ -118,6 +158,7 @@ export default function Navbar({ nama, waUrl }: { nama: string; waUrl: string })
             <a
               key={l.id}
               href={`#${l.id}`}
+              onClick={() => setActive(l.id)}
               aria-current={active === l.id ? "true" : undefined}
               className={`relative py-1 transition-colors ${
                 solid
@@ -134,26 +175,27 @@ export default function Navbar({ nama, waUrl }: { nama: string; waUrl: string })
                 <motion.span
                   layoutId="nav-underline"
                   className="absolute inset-x-0 -bottom-0.5 h-[2px] bg-[var(--accent)]"
-                  transition={{ duration: 0.3, ease: EASE }}
+                  transition={SPRING_SNAPPY}
                 />
               )}
             </a>
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <a
             href={waUrl}
             target="_blank"
             rel="noopener noreferrer"
+            data-cursor="CHAT"
             aria-label="Hubungi Sajida lewat WhatsApp"
-            className={`flex items-center gap-1.5 rounded-[2px] px-3 py-2 text-sm font-bold transition-colors duration-200 sm:px-4 ${
+            className={`flex items-center gap-1.5 rounded-[2px] px-3 py-2 text-xs font-bold transition-colors duration-200 sm:px-4 sm:text-sm ${
               solid
                 ? "bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent-pressed)]"
                 : "border border-[var(--accent)] text-white hover:bg-[var(--accent)] hover:text-[var(--on-accent)]"
             }`}
           >
-            <MessageCircle size={16} aria-hidden />
+            <MessageCircle size={15} aria-hidden />
             <span className="hidden sm:inline">Hubungi Saya</span>
             <span className="sm:hidden">Hubungi</span>
           </a>
@@ -184,7 +226,7 @@ export default function Navbar({ nama, waUrl }: { nama: string; waUrl: string })
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.25 }}
-                  className="fixed inset-0 z-40 bg-[var(--ink)]/50 sm:hidden"
+                  className="fixed inset-0 z-40 bg-[var(--ink)]/50 backdrop-blur-sm sm:hidden"
                   onClick={() => setOpen(false)}
                 />
                 <motion.aside
@@ -192,37 +234,56 @@ export default function Navbar({ nama, waUrl }: { nama: string; waUrl: string })
                   initial={{ x: "100%" }}
                   animate={{ x: 0 }}
                   exit={{ x: "100%" }}
-                  transition={{ duration: reduce ? 0.01 : 0.4, ease: EASE }}
+                  transition={{ duration: reduce ? 0.01 : 0.36, ease: EASE }}
                   className="fixed inset-y-0 right-0 z-50 flex w-72 flex-col border-l-2 border-[var(--surface-strong)] bg-white p-6 sm:hidden"
                   aria-label="Menu navigasi"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="font-data text-xs uppercase tracking-wide text-[var(--ink-soft)]">Navigasi</span>
-                    <button onClick={() => setOpen(false)} aria-label="Tutup menu" className="p-1.5 hover:text-[var(--accent)]">
+                  <div className="flex items-center justify-between border-b border-[var(--surface)] pb-3">
+                    <span className="font-data text-xs uppercase tracking-wide text-[var(--ink-soft)]">
+                      Navigasi // Lembar
+                    </span>
+                    <button
+                      onClick={() => setOpen(false)}
+                      aria-label="Tutup menu"
+                      className="p-1.5 text-[var(--ink)] transition-colors hover:text-[var(--accent)]"
+                    >
                       <X size={20} />
                     </button>
                   </div>
-                  <nav className="mt-6 flex flex-col gap-1 text-base font-semibold">
-                    {LINKS.map((l, i) => (
-                      <motion.a
-                        key={l.id}
-                        href={`#${l.id}`}
-                        onClick={() => setOpen(false)}
-                        initial={{ opacity: 0, x: 24 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 0.35, ease: EASE, delay: 0.08 + i * 0.06 }}
-                        className="border-b border-[var(--surface)] px-1 py-3 text-[var(--ink)] hover:text-[var(--accent)]"
-                      >
-                        {l.label}
-                      </motion.a>
-                    ))}
+                  <nav className="mt-4 flex flex-col gap-1 text-base font-semibold">
+                    {LINKS.map((l, i) => {
+                      const isActive = active === l.id;
+                      return (
+                        <motion.a
+                          key={l.id}
+                          href={`#${l.id}`}
+                          onClick={() => {
+                            setActive(l.id);
+                            setOpen(false);
+                          }}
+                          initial={{ opacity: 0, x: 20 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ duration: 0.3, ease: EASE, delay: 0.05 + i * 0.045 }}
+                          className={`flex items-center gap-3 border-b border-[var(--surface)] py-3 transition-colors ${
+                            isActive
+                              ? "border-l-2 border-l-[var(--accent)] pl-3 text-[var(--accent)]"
+                              : "pl-1 text-[var(--ink)] hover:text-[var(--accent)]"
+                          }`}
+                        >
+                          <span className="font-data text-[11px] font-medium text-[var(--accent)]">
+                            {String(i + 1).padStart(2, "0")}
+                          </span>
+                          <span>{l.label}</span>
+                        </motion.a>
+                      );
+                    })}
                   </nav>
                   <a
                     href={waUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Hubungi Sajida lewat WhatsApp"
-                    className="mt-auto flex items-center justify-center gap-2 rounded-[2px] bg-[var(--accent)] px-4 py-3 text-center text-sm font-bold text-[var(--on-accent)] hover:bg-[var(--accent-pressed)]"
+                    className="mt-auto flex items-center justify-center gap-2 rounded-[2px] bg-[var(--accent)] px-4 py-3 text-center text-sm font-bold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-pressed)]"
                   >
                     <MessageCircle size={16} aria-hidden />
                     Hubungi Saya

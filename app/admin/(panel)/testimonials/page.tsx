@@ -121,6 +121,8 @@ export default function TestimonialsPage() {
         {!draft && <Button onClick={startNew}>Tambah testimoni</Button>}
       </div>
 
+      <StatusLine error={error} notice={notice} />
+
       {draft ? (
         <form onSubmit={save}>
           <Card className="mt-6 max-w-2xl space-y-4">
@@ -171,7 +173,6 @@ export default function TestimonialsPage() {
               />
               Tampilkan di beranda
             </label>
-            <StatusLine error={error} notice={notice} />
             <div className="flex gap-2">
               <Button type="submit" busy={busy}>
                 Simpan
