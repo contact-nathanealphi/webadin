@@ -29,34 +29,34 @@ export const DURATION = {
 export const STAGGER = 0.05;
 
 // Semua animasi scroll memakai whileInView + viewport di bawah ini.
-// Memakai `amount: "some"` agar section panjang di layar kecil atau saat
-// melompat cepat via anchor langsung terpicu saat sebagian elemen terlihat.
-export const VIEWPORT = { once: true, amount: "some" } as const;
+// Memakai `amount: 0.02` agar IntersectionObserver iOS WebKit selalu terpicu.
+export const VIEWPORT = { once: true, amount: 0.02 } as const;
 
-// Hanya transform/opacity yang dianimasikan agar tetap 60fps
+// Hanya transform/opacity yang dianimasikan agar tetap 60fps.
+// Opacity awal 0.12 (bukan 0) agar konten tidak pernah macet kosong total di iOS.
 
 export const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 16 },
+  hidden: { opacity: 0.12, y: 16 },
   visible: { opacity: 1, y: 0, transition: { duration: DURATION.base, ease: EASE } },
 };
 
 export const fadeIn: Variants = {
-  hidden: { opacity: 0 },
+  hidden: { opacity: 0.12 },
   visible: { opacity: 1, transition: { duration: DURATION.base, ease: EASE } },
 };
 
 export const scaleIn: Variants = {
-  hidden: { opacity: 0, scale: 0.94 },
+  hidden: { opacity: 0.12, scale: 0.94 },
   visible: { opacity: 1, scale: 1, transition: { duration: DURATION.base, ease: EASE } },
 };
 
 export const slideLeft: Variants = {
-  hidden: { opacity: 0, x: 32 },
+  hidden: { opacity: 0.12, x: 32 },
   visible: { opacity: 1, x: 0, transition: { duration: DURATION.base, ease: EASE } },
 };
 
 export const slideRight: Variants = {
-  hidden: { opacity: 0, x: -32 },
+  hidden: { opacity: 0.12, x: -32 },
   visible: { opacity: 1, x: 0, transition: { duration: DURATION.base, ease: EASE } },
 };
 
