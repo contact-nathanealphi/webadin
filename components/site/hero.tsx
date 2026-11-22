@@ -216,53 +216,39 @@ export default function Hero({
       {/* Konten rata tengah vertikal; padding atas aman untuk navbar tetap, kanan aman dari ELV di HP */}
       <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center pl-5 pr-14 pt-24 pb-12 sm:px-5 sm:pt-28 sm:pb-16 md:px-8 lg:pt-32">
         <div className="grid w-full items-center gap-6 md:gap-12 lg:grid-cols-[1fr_auto] lg:gap-16">
-          {/* Kolom kiri: tipografi (initial={false} agar SSR langsung terlihat & tidak pernah macet kosong di iOS) */}
-          <motion.div
-            initial={false}
-            animate="visible"
-            variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.08, delayChildren: 0.12 } } }}
-          >
-            <div className="overflow-hidden">
-              <motion.p
-                variants={mask}
-                className="flex items-start gap-2 font-data text-[10px] uppercase tracking-[0.18em] text-white/65 sm:items-center sm:text-[11px] sm:tracking-[0.3em] sm:text-white/60"
-              >
+          {/* Kolom kiri: tipografi (HTML/CSS langsung tanpa opacity:0 agar 100% tampil di Safari iOS) */}
+          <div>
+            <div>
+              <p className="flex items-start gap-2 font-data text-[10px] uppercase tracking-[0.18em] text-white/65 sm:items-center sm:text-[11px] sm:tracking-[0.3em] sm:text-white/60">
                 <span
                   aria-hidden
                   className="mt-1 inline-block h-2 w-2 shrink-0 rounded-full bg-[var(--accent)] animate-[blink_2s_ease-in-out_infinite] motion-reduce:animate-none sm:mt-0"
                 />
                 <span>{t.hero.available}</span>
-              </motion.p>
+              </p>
             </div>
-            <div className="mt-2.5 overflow-hidden pb-1.5 sm:mt-4">
-              <motion.h1
-                variants={mask}
+            <div className="mt-2.5 pb-1.5 sm:mt-4">
+              <h1
                 className="font-display font-bold leading-[1.0] tracking-tight"
                 style={{ fontSize: "clamp(2.25rem, 9vw, 6.5rem)" }}
               >
                 {nama}
-              </motion.h1>
+              </h1>
             </div>
-            <div className="mt-2 overflow-hidden pb-0.5 sm:mt-3">
-              <motion.p variants={mask} className="text-base font-semibold text-[var(--accent)] sm:text-lg md:text-xl">
+            <div className="mt-2 pb-0.5 sm:mt-3">
+              <p className="text-base font-semibold text-[var(--accent)] sm:text-lg md:text-xl">
                 {tDyn(
                   profile.tagline ?? "Perencana Struktur, Drafter & Pengawas Lapangan",
                 )}
-              </motion.p>
+              </p>
             </div>
-            <motion.p
-              variants={rise}
-              className="mt-3.5 max-w-[60ch] text-[13px] leading-[1.6] text-white/80 [text-shadow:0_1px_8px_rgba(18,8,18,0.65)] sm:mt-6 sm:text-sm sm:leading-7 sm:text-white/75"
-            >
+            <p className="mt-3.5 max-w-[60ch] text-[13px] leading-[1.6] text-white/80 [text-shadow:0_1px_8px_rgba(18,8,18,0.65)] sm:mt-6 sm:text-sm sm:leading-7 sm:text-white/75">
               {tDyn(
                 profile.bio ??
                   "Setiap proyek yang baik dimulai dari perencanaan yang matang dan pengawasan yang konsisten. Saya Sajida, lulusan Teknik Sipil Universitas Mataram (IPK 3,65): teliti di gambar, disiplin di lapangan, rapi di laporan. Terbiasa memegang beberapa proyek paralel dan menjaga mutu tetap terkendali. Terbuka untuk posisi penuh waktu maupun kolaborasi proyek, mari berdiskusi.",
               )}
-            </motion.p>
-            <motion.div
-              variants={rise}
-              className="mt-5 grid grid-cols-2 gap-2.5 sm:mt-8 sm:flex sm:flex-wrap sm:gap-3"
-            >
+            </p>
+            <div className="mt-5 grid grid-cols-2 gap-2.5 sm:mt-8 sm:flex sm:flex-wrap sm:gap-3">
               <motion.a
                 href="#proyek"
                 data-cursor="LIHAT"
@@ -287,8 +273,8 @@ export default function Hero({
                   <span>{t.hero.downloadCv}</span>
                 </motion.a>
               )}
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
 
           {/* Kolom kanan: glow + foto berlapis di depan struktur */}
           {profile.photoUrl && (
@@ -298,12 +284,7 @@ export default function Hero({
                 aria-hidden
                 className="absolute inset-0 -z-0 rounded-full bg-[radial-gradient(circle,rgba(229,72,127,0.2)_0%,transparent_70%)] blur-2xl"
               />
-              <motion.figure
-                initial={false}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.72, ease: EASE, delay: 0.3 }}
-                className="group relative z-10 bg-[var(--ink)]/30"
-              >
+              <figure className="group relative z-10 bg-[var(--ink)]/30">
                 <div className="relative aspect-[3/4] w-full overflow-hidden border border-[var(--accent)]/60">
                   {/* 4 corner marks CAD di dalam bingkai foto */}
                   <span aria-hidden className="pointer-events-none absolute left-1.5 top-1.5 z-20 h-5 w-5 border-l-2 border-t-2 border-[var(--accent)]" />
@@ -324,7 +305,7 @@ export default function Hero({
                   <span>{nama}</span>
                   <span className="shrink-0">{t.hero.scale}</span>
                 </figcaption>
-              </motion.figure>
+              </figure>
             </div>
           )}
         </div>
