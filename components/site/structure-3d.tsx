@@ -983,6 +983,7 @@ export default function Structure3D({
 }) {
   const wrap = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(true);
+  const [webglReady, setWebglReady] = useState(false);
 
   // Hentikan render loop saat hero keluar layar agar hemat baterai/GPU
   useEffect(() => {
@@ -994,7 +995,33 @@ export default function Structure3D({
   }, []);
 
   return (
-    <div ref={wrap} className={className} aria-hidden>
+    <div ref={wrap} className={`relative ${className ?? ""}`} aria-hidden>
+      {/* Fallback gambar bangunan & crane 2D bila WebGL iOS Safari gagal/terhenti */}
+      {!webglReady && (
+        <svg
+          viewBox="0 0 420 520"
+          fill="none"
+          className="pointer-events-none absolute inset-0 mx-auto my-auto h-[72%] w-[88%] max-w-[460px] opacity-55"
+        >
+          {/* Grid dasar */}
+          <path d="M20 460 H400 M40 430 H360" stroke="#ffffff" strokeOpacity="0.22" strokeWidth="1" />
+          {/* Gedung apartemen bertingkat wireframe */}
+          <rect x="65" y="130" width="200" height="330" stroke="#ffffff" strokeOpacity="0.35" strokeWidth="1.5" />
+          <rect x="85" y="110" width="160" height="20" stroke="#e5487f" strokeOpacity="0.65" strokeWidth="1.5" />
+          {[185, 240, 295, 350, 405].map((y) => (
+            <g key={y}>
+              <line x1="65" y1={y} x2="265" y2={y} stroke="#ffffff" strokeOpacity="0.28" strokeWidth="1.2" />
+              <line x1="55" y1={y + 8} x2="145" y2={y + 8} stroke="#e5487f" strokeOpacity="0.55" strokeWidth="1.2" />
+            </g>
+          ))}
+          <line x1="130" y1="130" x2="130" y2="460" stroke="#ffffff" strokeOpacity="0.22" strokeWidth="1" />
+          <line x1="200" y1="130" x2="200" y2="460" stroke="#ffffff" strokeOpacity="0.22" strokeWidth="1" />
+          {/* Tower crane */}
+          <rect x="318" y="80" width="22" height="380" stroke="#ffffff" strokeOpacity="0.34" strokeWidth="1.4" />
+          <path d="M180 86 H385 L340 62 H318 L180 86 Z" stroke="#e5487f" strokeOpacity="0.7" strokeWidth="1.5" />
+          <line x1="230" y1="86" x2="230" y2="165" stroke="#ffffff" strokeOpacity="0.45" strokeWidth="1.2" />
+        </svg>
+      )}
       <Canvas
         frameloop={visible ? "always" : "never"}
         dpr={[1, 1.5]}
@@ -1006,7 +1033,15 @@ export default function Structure3D({
           failIfMajorPerformanceCaveat: false,
         }}
         onCreated={({ gl }) => {
-          gl.domElement.addEventListener("webglcontextlost", (e) => e.preventDefault(), false);
+          setWebglReady(true);
+          gl.domElement.addEventListener(
+            "webglcontextlost",
+            (e) => {
+              e.preventDefault();
+              setWebglReady(false);
+            },
+            false,
+          );
         }}
         style={{ pointerEvents: "none" }}
       >
