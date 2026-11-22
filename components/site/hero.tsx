@@ -216,9 +216,9 @@ export default function Hero({
       {/* Konten rata tengah vertikal; padding atas aman untuk navbar tetap, kanan aman dari ELV di HP */}
       <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center pl-5 pr-14 pt-24 pb-12 sm:px-5 sm:pt-28 sm:pb-16 md:px-8 lg:pt-32">
         <div className="grid w-full items-center gap-6 md:gap-12 lg:grid-cols-[1fr_auto] lg:gap-16">
-          {/* Kolom kiri: tipografi */}
+          {/* Kolom kiri: tipografi (initial={false} agar SSR langsung terlihat & tidak pernah macet kosong di iOS) */}
           <motion.div
-            initial="hidden"
+            initial={false}
             animate="visible"
             variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.08, delayChildren: 0.12 } } }}
           >
@@ -299,7 +299,7 @@ export default function Hero({
                 className="absolute inset-0 -z-0 rounded-full bg-[radial-gradient(circle,rgba(229,72,127,0.2)_0%,transparent_70%)] blur-2xl"
               />
               <motion.figure
-                initial={{ opacity: 0, y: 24 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.72, ease: EASE, delay: 0.3 }}
                 className="group relative z-10 bg-[var(--ink)]/30"
@@ -333,7 +333,7 @@ export default function Hero({
       {/* Stat: satu baris horizontal tipis di dasar hero, tanpa kotak tebal */}
       <div className="relative z-10 mx-auto w-full max-w-6xl px-5 pb-8 md:px-8">
         <motion.dl
-          initial="hidden"
+          initial={false}
           animate="visible"
           variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.08, delayChildren: 0.45 } } }}
           className="grid grid-cols-3 border-t border-white/15 py-4 font-data"
