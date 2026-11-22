@@ -999,7 +999,15 @@ export default function Structure3D({
         frameloop={visible ? "always" : "never"}
         dpr={[1, 1.5]}
         camera={{ position: [8.4, 4.9, 15.2], fov: 35 }}
-        gl={{ alpha: true, antialias: true }}
+        gl={{
+          alpha: true,
+          antialias: true,
+          powerPreference: "default",
+          failIfMajorPerformanceCaveat: false,
+        }}
+        onCreated={({ gl }) => {
+          gl.domElement.addEventListener("webglcontextlost", (e) => e.preventDefault(), false);
+        }}
         style={{ pointerEvents: "none" }}
       >
         <Scene mode={mode} centered={centered} />
